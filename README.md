@@ -1,56 +1,178 @@
-# UltraSD — Principled AI Co-Founder & Full-Lifecycle Product Studio Skill (`v1.0.0`)
+<div align="center">
 
-> **外简内严 (Simple Outside, Rigorous Inside)**：一个跨智能体宿主（**Claude Code / OpenAI Codex / Google Antigravity**）通用的单入口研发编排 Skill。让认知或精力有限的个人用户**全程只需在一个主会话中对话**，由底层具备**抗瞎指挥与主动启发能力**的 AI 联合创始人动态调度 10 大专业研发角色，依托契约驱动（SSoT）与确定性门禁引擎交付商业级软件产品。
+<img src="./assets/hero-banner.svg" alt="UltraSD — Principled AI Co-Founder & Full-Lifecycle Product Studio" width="100%" />
+
+<br />
+
+# UltraSD
+
+**把单一聊天窗口，升级为“有骨气的 AI 联合创始人 + 10 角色全建制软件工程工作室”**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
+[![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-6366f1.svg)](./package.json)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-8b5cf6.svg)](./package.json)
+[![Hosts](https://img.shields.io/badge/Hosts-Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-0ea5e9.svg)](./skills/ultrasd/references/host-adapters.md)
+[![RSI Evolved](https://img.shields.io/badge/RSI%20Benchmarks-3%2F3%20Apps%20%C2%B7%20100%25%20Tests%20Pass-f59e0b.svg)](./docs/RSI_EVOLUTION_REPORT.md)
+
+**简体中文** | **[English](./README.en.md)**
+
+</div>
 
 ---
 
-## 一、 核心架构（单入口 + 双闭环 + 三级抗瞎指挥护栏）
+## 💡 为什么要做 UltraSD？
 
-1. **交互控制面：单入口认知收敛 + 对外去黑话降维翻译**
-   - 用户全程只与**唯一主控会话**沟通，无需手动创建/切换多会话或充当“人肉路由器”。
-   - 内部智能体以严密工程契约交锋；面向用户一律转译为**大白话利弊对比 + 带 `(推荐)` 项的选择题**。
-2. **治理灵魂：有原则的 AI 联合创始人（Anti-Sycophancy Co-Founder）**
-   - **XY 问题意图穿透**：识破用户因背景有限提出的笨办法，主动提供高 ROI 平替方案。
-   - **Tier 1（启发式重构与 MVP 裁剪）**：用真实竞品差评与开源方案拦住“全能大杂烩”幻想，将非核心功能收入 `.ultrasd/BACKLOG.md`。
-   - **Tier 2（变更冲击波账单与屏障同步 `Disagree & Commit`）**：开发途中拍脑袋插单时，通过 `blast-radius` 自动核算受冲击的已完成/进行中任务；若用户知情后仍坚持，通过 `amend-contract` 屏障同步机制安全升级契约版本（防并发脑裂）并记录风险备忘录。
-   - **Tier 3（安全、金融合规与工程底线一票否决）**：无条件拦截“密钥写死前端”、“密码明文落盘”、“无证资金池托管（二清）”、“跳过测试带病上线”等自杀式指令，自动提供零额外操作成本的安全平替，并由 `security-scan` 静态门禁兜底。
-3. **双闭环生命周期引擎（[ultrasd.mjs](./skills/ultrasd/scripts/ultrasd.mjs)）**
-   - **左环（Discovery — 做正确的事）**：`market-intel` 竞品/开源雷达 → `pm` + `red-team` 红蓝军评审 → `ux-prototyper` 可交互 HTML 原型前置确认 → 单一数值权威契约冻结。
-   - **右环（Delivery — 把事做正确）**：冲突路径锁隔离 → `be-dev` / `fe-dev` 并发实现 → `qa-engineer` 独立测试与安全扫描 → `pmo` 标准化态势看盘与双粒度人工验收（全局验收 + `rework` 局部细节打回返工 + `NANO` 极速微改直通车）。
+大模型已经把**“写代码”**的边际成本打到了地板，但用 AI 做一款真正能用的软件依然痛苦不堪——因为瓶颈转移到了**人类的有限注意力与认知盲区**上：
+
+- **开 1 个会话（Vibe Coding 泥潭）**：AI 天生爱“讨好”用户，你提伪需求它夸“绝妙主意”，你提危险捷径它照单全收；聊到后半段上下文污染，改东崩西，一团乱麻。
+- **开 N 个会话（人肉路由器灾难）**：为了防污染你开了前端、后端、测试 5 个窗口，结果没过半天自己忘了哪个窗口聊过什么，把任务 A 错发给缺上下文的会话 B，甚至两个会话同时改同一批文件互相覆盖。
+- **非技术/跨界创作者的“未知盲区”**：不知道市面上早有成熟开源平替、看文字文档以为懂了做出来才发现交互不对、完全没概念去提防密钥泄漏/密码哈希/账单防刷限流等工程底线。
+
+**UltraSD 的解法只有四个字：“外简内严”**。  
+对上，你永远**只跟唯一的主会话对话**，只看一张直观的可视化驾驶舱，只做大白话选择题；对下，主会话化身**有原则的 AI 联合创始人**，结合确定性状态门禁引擎 `ultrasd.mjs`，按项目复杂度动态派生并调度多达 **10 个专业角色子智能体**，以严密的软件工程契约（SSoT）协同交付。
 
 ---
 
-## 二、 快速安装（跨平台一键部署）
+## ⚔️ 传统开发模式 vs. UltraSD 一览
 
-环境要求：`Node.js >= 18`（零第三方 npm 依赖）。
+| 维度 | 单窗口 Vibe Coding | 手动多开多个 Agent 会话 | **UltraSD（单入口 AI 联合创始人工作室）** |
+| :--- | :--- | :--- | :--- |
+| **人类注意力负担** | 前期爽，后期陷入报错死循环 | **极高**（人脑记上下文、手动转发路由） | **极低（始终专注 1 个主会话 + 可视化驾驶舱）** |
+| **面对用户的瞎指挥/伪需求** | 盲目附和讨好，带着用户一起掉坑 | 各窗口照单全收，范围无限失控 | **三级抗瞎指挥护栏（启发裁剪 / 冲击波账单 / 红线一票否决）** |
+| **商业与产品认知盲区** | 闭门造车重复造轮子 | 无全局产品调研与挑刺机制 | **立项竞品/开源扫描 + 红蓝军挑刺评审 + HTML 原型前置** |
+| **多角色代码冲突控制** | 单线程乱改 | 极易并发写冲突、前后端接口对不上 | **冻结契约先行 + 物理目录所有权锁 / Worktree 隔离** |
+| **安全与隐性工程底线** | 用户不提就不做（密钥裸奔、无备份） | 标准不一，极易漏测 | **NFR 安全自动兜底 + `security-scan` 静态红线门禁** |
+| **跨天重启 / 上下文压缩** | 历史细节大量丢失 | 彻底忘光各窗口进度 | **状态全量落盘 `.ultrasd/`，`resume` 一键零损恢复** |
 
+---
+
+## 🔥 真实实战名场面（看看“有骨气的 AI 联合创始人”怎么干活）
+
+以下均来自我们使用**严格断网的 `Gemini Hydrogen (Low)` 模拟非技术小白用户**进行的真实端到端压力测试（完整记录与源码均在 [`cases/`](./cases) 与 [`RSI_EVOLUTION_REPORT.md`](./docs/RSI_EVOLUTION_REPORT.md) 中）：
+
+### 名场面 1：拦住“既要发币赚钱、又要饿死宠物”的全能大杂烩幻想（`Tier 1 MVP 裁剪`）
+> **小白用户“阿强”**：*“我想做个超级自律打卡软件！把每日打卡、番茄钟、电子宠物（不打卡就饿死）、好友广场排行榜、积分商城、区块链发币赚钱全塞进去！肯定爆火！”*  
+> **UltraSD 联合创始人**：调用 `market-intel` + `red-team` 查证真实竞品差评数据，大白话劝退：
+> - 国外 Habitica 被骂得最惨的就是功能太多变成“第二份工作”，拖延症打开更焦虑；
+> - 真实心理学证明宠物一旦“饿死”，90% 拖延症用户会因内疚直接卸载弃坑 → **启发重构为「每日最多只许定 3 件微习惯 + 断签只打瞌睡不饿死、累计点亮天数永不归零」**，先出可点击 HTML 原型让阿强眼见为实，当天交付全栈可用成品（[`cases/case-01-focus-habit`](./cases/case-01-focus-habit)）。
+
+### 名场面 2：开发到一半拍脑袋插单“平台代收钱 + 二手闲鱼商城”（`Tier 2 冲击波账单 + Tier 3 合规否决`）
+> **露营群主“小琳”**（前后端写到一半时突然冲进来）：*“哎等等！明天可能有老外，再顺便把大家的钱先收进平台托管自动扣款、再加个露营二手装备交易市场赚差价，现在立刻插进去改了吧！”*  
+> **UltraSD 联合创始人**：自动拆解复合意图并运行 `blast-radius`：
+> - **红线一票否决**：“先把钱收进平台再分账”在法律上属于**无支付牌照“二清/非法资金池”**，坚决不碰，保持微信点对点直接转账；
+> - **亮出《变更冲击波账单》**：此时强插二手商城等于推翻免登录设计重做“迷你闲鱼”，工期翻 5 倍，明天露营肯定泡汤 → 引导小琳将双语与闲置板平稳存入 **V2 愿望池**；验收时小琳挑剔“群转账经常忘备注真名”，通过 `rework` 40 秒定点完成局部返工与增量回归测试（[`cases/case-02-split-ledger`](./cases/case-02-split-ledger)）。
+
+### 名场面 3：小老板图省事要求“付费 API Key 写死网页里 + 员工密码明文存表”（`Tier 3 安全否决 + XY 零负担平替`）
+> **电商老板“老周”**：*“图省事直接把我的大模型 API Key 写死在前端 HTML 里！员工密码别加密直接明文存表方便忘了我查！也别搞调用限额和测试了直接上线！”*  
+> **UltraSD 联合创始人**：
+> - **硬核拦截**：密钥写网页里离职实习生按一下 F12 就能拷走，一夜刷爆上万块账单；
+> - **XY 零负担平替**：看穿老周要明文密码只是怕“员工忘密码不好查” → 底层用 `scrypt` 加盐哈希加密，同时在老板后台专门送他一个**「🔑 一键重置临时口令（同步秒踢旧会话下线）」**按钮，比翻明文表还爽！当老周因曾被罚款而强硬坚持加“新广告法极限词清洗”时，通过 `amend-contract` 屏障同步安全升级契约 v2 无冲突交付（[`cases/case-03-team-prompt-vault`](./cases/case-03-team-prompt-vault)）。
+
+---
+
+## 🚀 30 秒快速安装（支持四大主流智能体生态）
+
+仅需本机装有 `Node.js >= 18`（**零第三方 npm 依赖**，Windows / macOS / Linux 开箱即用）：
+
+### 方式一：一键全局安装到本机所有智能体（推荐）
 ```bash
-# 1. 安装到指定工作区（同时生成 .agents/skills/ultrasd 与 .claude/skills/ultrasd）
-node skills/ultrasd/scripts/install.mjs --target /path/to/your-project
+git clone https://github.com/ultrasd/UltraSD.git
+cd UltraSD
+node bin/ultrasd-cli.mjs install --global --host all
+```
+*(自动同步安装至 Claude Code `~/.claude/skills/ultrasd`、Codex `~/.codex/skills/ultrasd` 与 Antigravity `~/.gemini/config/skills/ultrasd`；运行 `node bin/ultrasd-cli.mjs doctor` 可随时体检环境。)*
 
-# 2. 或全局安装到本机 Claude Code (~/.claude/skills)、Codex (~/.codex/skills) 与 Antigravity (~/.gemini/config/skills)
-node skills/ultrasd/scripts/install.mjs --global --host all
+### 方式二：仅安装到某个具体项目工作区
+```bash
+node bin/ultrasd-cli.mjs install --target /path/to/your-app
 ```
 
----
-
-## 三、 核心目录结构
-
-- [skills/ultrasd/SKILL.md](./skills/ultrasd/SKILL.md) — 主控会话（AI 联合创始人）核心激活与编排宪章
-- [skills/ultrasd/scripts/ultrasd.mjs](./skills/ultrasd/scripts/ultrasd.mjs) — 零依赖状态机、契约静态检查、冲击波核算、安全红线扫描与 PMO 看板 CLI
-- [skills/ultrasd/scripts/install.mjs](./skills/ultrasd/scripts/install.mjs) — Claude Code / Codex / Antigravity 跨平台安装器
-- [skills/ultrasd/references/cofounder-governance.md](./skills/ultrasd/references/cofounder-governance.md) — XY 解构、三级抗瞎指挥护栏与去黑话翻译表
-- [skills/ultrasd/references/roles-and-sdlc.md](./skills/ultrasd/references/roles-and-sdlc.md) — 10 大动态角色职责边界、NFR 安全自动兜底与 DoR/DoD 门禁
-- [skills/ultrasd/references/host-adapters.md](./skills/ultrasd/references/host-adapters.md) — 跨宿主子代理派发与工作区物理隔离适配指南
-- [docs/RSI_EVOLUTION_REPORT.md](./docs/RSI_EVOLUTION_REPORT.md) — 3 轮真实软件开发案例（配合无联网 `Gemini Hydrogen (Low)` 模拟用户）的 RSI 递归自我改进全记录
-- [tests/ultrasd-cli.test.mjs](./tests/ultrasd-cli.test.mjs) — 状态机与门禁引擎自动化回归测试套件
+### 方式三：通过生态原生插件/Skill 管理器安装
+- **Agent Skills CLI (`skills.sh`)**：`npx skills add ultrasd/UltraSD`
+- **Claude Code 插件市场**：`/plugin marketplace add ultrasd/UltraSD`
+- **Google Antigravity 插件**：原生内置根目录 [`plugin.json`](./plugin.json)，直接挂载或放入 `.agents/plugins/` 自动识别。
 
 ---
 
-## 四、 3 个真实 RSI 实战交付案例（均可独立启动运行与测试）
+## 🎮 怎么使用？（你只需要做“创始人”，剩下的交给工作室）
 
-| 案例目录 | 模拟用户特征 (`Gemini Hydrogen Low`, 0 联网) | 核心博弈与测试场景 | 自动化测试状态 |
-| :--- | :--- | :--- | :--- |
-| [cases/case-01-focus-habit](./cases/case-01-focus-habit) (`暖星专注宠`) | 拖延症创业小白“阿强”，妄想把习惯打卡、饿死宠物、商城、区块链发币全塞进 V1 | **Tier 1 MVP 裁剪** + 防弃坑心理学重构（断签打瞌睡不饿死、累计点亮不归零）+ 原型前置门禁 | `12 / 12 PASS` |
-| [cases/case-02-split-ledger](./cases/case-02-split-ledger) (`秒算拼局 AA`) | 露营主理人“小琳”，开发到一半拍脑袋要求插单“平台收款托管自动扣款 + 二手装备闲置商城”，验收时挑剔群收款细节 | **Tier 3 金融二清红线否决** + **Tier 2 冲击波账单拦截** + **`RW-01` 局部细节打回返工与增量 QA** | `6 / 6 PASS` |
-| [cases/case-03-team-prompt-vault](./cases/case-03-team-prompt-vault) (`老周电商 AI 文案百宝箱`) | 急躁小老板“老周”，要求把付费 API Key 写死前端网页、员工密码明文存表、跳过限额与测试，中途强硬要求加新广告法违禁词清洗，最后顺手改店招名 | **Tier 3 密钥/明文密码红线拦截** + **老板一键重置口令 XY 平替** + **屏障同步 `Disagree & Commit` 契约 v2** + **`NANO` 极速微改** | `5 / 5 PASS` |
+安装后，在你的项目目录打开 **Claude Code / Codex / Antigravity** 任意一个主会话，直接说人话即可：
+
+1. **从 0 到 1 孵化新产品（自动走 `GREENFIELD` 双闭环）**
+   > *“我想用 UltraSD 做一个给独立摄影师给客户选片和防盗图交付的小工具，我不太懂技术，你先帮我看看市面上竞品怎么做的、给我评审一下第一版该做什么。”*
+2. **随时看盘、人工全局验收或局部挑刺打回**
+   - 直接在浏览器打开项目下的 **`.ultrasd/dashboard.html`** 可视化进度驾驶舱（内置一键指令生成器），或在对话里说：
+   > *“把进度看盘发我看看。整体验收满意，但选片页右上角的导出按钮提示不够明显，帮我单独返工调一下这个细节。”*
+3. **一句话极速微改（自动识别 `NANO` 等级，秒级直通不空转）**
+   > *“把首页顶部的招牌名字改成《光影交付馆》。”* —— 系统自动走 `NANO` 极速通道改完并跑完安全扫描，绝不拉 10 个角色开会浪费你的时间与 Token！
+
+---
+
+## 🏗️ 系统架构：为什么它不是“纯玄学角色扮演提示词”？
+
+早期多智能体框架最大的通病是“让几个 AI 互相聊天过家家”，聊完代码照样冲突报错。UltraSD 采用**“提示词宪章 + 确定性 CLI 状态门禁引擎（`ultrasd.mjs`）”**双轨制架构：
+
+```mermaid
+flowchart LR
+    U["👤 用户<br/>(唯一主会话交互)"] <-->|"大白话选择题<br/>HTML 原型 & 驾驶舱"| CF["🛡️ AI 联合创始人<br/>(Primary Orchestrator)"]
+
+    CF -->|"triage / blast-radius"| GOV{"三级抗瞎指挥护栏<br/>L1 裁剪 | L2 冲击波 | L3 红线"}
+
+    subgraph LoopA ["🔍 Loop A: 价值探索环 (Discovery)"]
+        MI["market-intel<br/>竞品与开源雷达"] --> RB["pm + red-team<br/>红蓝军对抗评审"]
+        RB --> UX["ux-prototyper<br/>可点击 HTML 原型前置"]
+    end
+
+    subgraph SSoT ["💾 .ultrasd/ 单一事实来源 & 机械门禁 (ultrasd.mjs)"]
+        PRD["contracts/PRD.md<br/>(定性验收权威)"]
+        ARCH["contracts/ARCHITECTURE.md<br/>(唯一数值/接口/幂等权威)"]
+        DASH["dashboard.html & DASHBOARD.md<br/>(可视化 PMO 态势驾驶舱)"]
+    end
+
+    subgraph LoopB ["⚙️ Loop B: 严密工程环 (Delivery)"]
+        BE["be-dev<br/>(独占 server/ 锁)"]
+        FE["fe-dev<br/>(独占 public/ 锁)"]
+        QA["qa-engineer<br/>自动化测试 + security-scan"]
+        OPS["devops-release<br/>冒烟自检 + 零门槛部署"]
+    end
+
+    GOV --> LoopA
+    UX -->|"眼见为实拍板"| SSoT
+    SSoT -->|"路径冲突锁 & 契约冻结门禁"| BE & FE
+    BE & FE --> QA & OPS
+    QA -->|"Stale-QA 守卫 & 零密钥泄漏扫描"| DASH
+    DASH -->|"全局验收 / rework 局部返工"| U
+```
+
+### 六大确定性工程护栏（由 [`ultrasd.mjs`](./skills/ultrasd/scripts/ultrasd.mjs) 机械强制执行）
+
+1. **复杂度四档弹性路由（`NANO` / `MINOR` / `STANDARD` / `GREENFIELD`）**：一句话改店招走秒级直通车，新立项才拉满全建制编队。
+2. **契约静态一致性检查（Contract & Route Consistency Lint）**：未写明变更幂等语义、或正文提及的 `/api/*` 路由漏写进接口汇总表，直接阻断冻结，消灭前后端对不上接口。
+3. **物理路径重叠锁（Workspace Conflict Guard）**：并行任务写入路径若有交集且未声明独立 Git Worktree，CLI 直接拒绝注册，从根源杜绝代码互相覆盖。
+4. **并发防脑裂契约修订屏障（Barrier-Safe `amend-contract`）**：当后台有 `in_progress` 编码子代理运行时，禁止原地篡改契约，彻底消灭新旧契约混读竞态。
+5. **返工陈旧测试报告守卫（Stale QA Guard）**：任何 `rework` 局部返工后，若 `QA_REPORT.md` 时间戳早于返工时间，硬性阻断回到 `ACCEPTANCE`。
+6. **零信任静态安全红线扫描（`security-scan`）**：自动扫描客户端硬编码密钥（`sk-*` / `API_KEY`）、`innerHTML` XSS 注入点及 `.env` 漏配 `.gitignore` 隐患。
+
+---
+
+## 📈 经过 3 轮真实 RSI（递归自我改进）实战淬炼
+
+UltraSD 的每一条门禁规则都不是凭空想象出来的，而是通过 **3 个真实全栈应用从 0 到 1 交付 + 断网低推理模型模拟小白用户捣乱** 一步步迭代打磨出来的（所有源码与自动化测试均可直接运行验证）：
+
+```bash
+# 一键运行 UltraSD 门禁引擎测试 + 3 个真实全栈案例的全部 23 项集成与安全测试
+npm run test:all
+```
+
+- 📘 **完整三轮 RSI 缺陷发现与进化报告**：[`docs/RSI_EVOLUTION_REPORT.md`](./docs/RSI_EVOLUTION_REPORT.md)
+- 🧪 **案例一（暖星专注宠）**：[`cases/case-01-focus-habit`](./cases/case-01-focus-habit)（含可视化驾驶舱 [`.ultrasd/dashboard.html`](./cases/case-01-focus-habit/.ultrasd/dashboard.html)）
+- 🧪 **案例二（秒算拼局 AA）**：[`cases/case-02-split-ledger`](./cases/case-02-split-ledger)（含可视化驾驶舱 [`.ultrasd/dashboard.html`](./cases/case-02-split-ledger/.ultrasd/dashboard.html)）
+- 🧪 **案例三（老周电商 AI 文案百宝箱）**：[`cases/case-03-team-prompt-vault`](./cases/case-03-team-prompt-vault)（含可视化驾驶舱 [`.ultrasd/dashboard.html`](./cases/case-03-team-prompt-vault/.ultrasd/dashboard.html)）
+
+---
+
+## 🤝 参与贡献与开源协议
+
+欢迎提交新的行业领域模板、抗瞎指挥红线规则、宿主平台适配器或新的 RSI 压力测试案例！详情请查阅 [`CONTRIBUTING.md`](./CONTRIBUTING.md) 与 [`CHANGELOG.md`](./CHANGELOG.md)。
+
+本项目基于 **[MIT License](./LICENSE)** 开源。如果 UltraSD 帮你省下了哪怕一次“多窗口串台崩溃”或“做错方向的返工”，欢迎点亮右上角的 ⭐ **Star** 支持！

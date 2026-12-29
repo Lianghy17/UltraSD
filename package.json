@@ -1,0 +1,41 @@
+{
+  "name": "ultrasd",
+  "version": "1.1.0",
+  "description": "Principled AI Co-Founder & Full-Lifecycle Product Development Studio Skill for Claude Code, OpenAI Codex, and Google Antigravity.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "ai-cofounder",
+    "multi-agent",
+    "sdlc",
+    "spec-driven-development",
+    "pmo"
+  ],
+  "bin": {
+    "ultrasd": "./bin/ultrasd-cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "plugin.json",
+    ".claude-plugin/",
+    "assets/",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/ultrasd-cli.test.mjs",
+    "test:cases": "node --test cases/case-01-focus-habit/tests/focuspet.test.mjs cases/case-02-split-ledger/tests/splitsnap.test.mjs cases/case-03-team-prompt-vault/tests/promptvault.test.mjs",
+    "test:all": "node --test tests/ultrasd-cli.test.mjs cases/case-01-focus-habit/tests/focuspet.test.mjs cases/case-02-split-ledger/tests/splitsnap.test.mjs cases/case-03-team-prompt-vault/tests/promptvault.test.mjs",
+    "install:local": "node skills/ultrasd/scripts/install.mjs --target .",
+    "install:global": "node skills/ultrasd/scripts/install.mjs --global --host all"
+  }
+}

@@ -8,7 +8,7 @@
  * - v0.1.0: Initial lifecycle phases, workspace path overlap conflict guard, PMO dashboard.
  * - v0.2.0 (RSI-1 FocusPet): Single-authority contract idempotency lint, parallel DevOps/QA gate fix, `blast-radius`, `rework`.
  * - v0.3.0 (RSI-2 SplitSnap): Categorized security/financial compliance redlines, compound multi-intent splitting, prose-vs-table route lint, stale-QA guard, static `security-scan`, `fast-track`.
- * - v1.0.0 (RSI-3 PromptVault): Barrier-safe `amend-contract` (`contractRevision` split-brain prevention), colloquial novice NANO & quota-removal triage, auto-protective `.gitignore` + `.env` leak guard, and 1-call `resume` Cold-Start Recovery Brief.
+ * - v1.1.0 (Open-Source Release): Dual-format PMO Cockpit (`.ultrasd/DASHBOARD.md` + self-contained interactive visual HTML cockpit `.ultrasd/dashboard.html` with 1-click founder prompt builder) & `npx ultrasd` unified CLI.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -157,7 +157,7 @@ function cmdInit(args) {
   }
 
   const state = {
-    version: '1.0.0',
+    version: '1.1.0',
     projectName: name,
     tier,
     phase: tier === 'NANO' || tier === 'MINOR' ? 'DELIVERY' : 'DISCOVERY',
@@ -771,6 +771,279 @@ function cmdBacklog(args) {
   console.log(JSON.stringify({ ok: true, backlogCount: state.backlogCount }, null, 2));
 }
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderHtmlDashboard(projectDir, state, pct, done, total) {
+  const udir = ultrasdDir(projectDir);
+  const backlogFile = path.join(udir, 'BACKLOG.md');
+  const backlogLines = fs.existsSync(backlogFile)
+    ? fs
+        .readFileSync(backlogFile, 'utf8')
+        .split(/\r?\n/)
+        .filter((l) => l.startsWith('- '))
+        .map((l) => l.replace(/^-\s+/, '').trim())
+    : [];
+
+  const phaseLabels = [
+    ['DISCOVERY', '1. 价值探索'],
+    ['PROTOTYPE', '2. 原型确认'],
+    ['CONTRACT_FROZEN', '3. 契约冻结'],
+    ['DELIVERY', '4. 隔离研发'],
+    ['QA', '5. 质量测试'],
+    ['ACCEPTANCE', '6. 人工验收'],
+    ['RELEASED', '7. 正式发布']
+  ];
+  const curIdx = Math.max(0, VALID_PHASES.indexOf(state.phase));
+
+  const stepperHtml = phaseLabels
+    .map(([code, label], idx) => {
+      const cls = idx < curIdx ? 'step done' : idx === curIdx ? 'step active' : 'step';
+      return `<div class="${cls}"><span class="dot">${idx < curIdx ? '✓' : idx + 1}</span><span class="lbl">${escapeHtml(label)}</span><small>${escapeHtml(code)}</small></div>`;
+    })
+    .join('');
+
+  const taskCardsHtml =
+    state.tasks.length === 0
+      ? '<div class="empty">当前处于前期探索阶段，契约冻结后将自动拆解无冲突并行任务。</div>'
+      : state.tasks
+          .map((t) => {
+            const st = String(t.status || 'todo').toLowerCase();
+            const pathsHtml = (t.paths || []).map((p) => `<code class="path-chip">${escapeHtml(p)}</code>`).join(' ') || '<span class="muted">-</span>';
+            return `<div class="task-row" data-status="${escapeHtml(st)}">
+              <div class="task-main">
+                <span class="task-id">${escapeHtml(t.id)}</span>
+                <span class="role-badge">${escapeHtml(t.role)}</span>
+                <strong class="task-title">${escapeHtml(t.title)}</strong>
+              </div>
+              <div class="task-meta">
+                <span class="paths">${pathsHtml}</span>
+                <span class="status-pill st-${escapeHtml(st)}">${escapeHtml(st.toUpperCase())}</span>
+                <button type="button" class="mini-btn" data-prompt="${escapeHtml(`我对任务 ${t.id}（${t.title}）有个细节想微调一下：`)}">🔍 提细节微调</button>
+              </div>
+            </div>`;
+          })
+          .join('');
+
+  const decisionsHtml =
+    state.decisions.length === 0
+      ? '<div class="empty">暂无重大纠偏或红线拦截记录。</div>'
+      : state.decisions
+          .slice()
+          .reverse()
+          .map((d) => {
+            const dtype = String(d.type || 'DECISION');
+            const badgeCls = dtype.includes('L3') ? 'gov-l3' : dtype.includes('L2') || dtype.includes('AMEND') ? 'gov-l2' : 'gov-l1';
+            return `<div class="gov-card ${badgeCls}">
+              <div class="gov-head"><span class="gov-type">${escapeHtml(dtype)}</span><time>${escapeHtml(String(d.time || '').slice(0, 19).replace('T', ' '))}</time></div>
+              <p class="gov-sum">${escapeHtml(d.summary)}</p>
+              <p class="gov-out">↳ 结论：${escapeHtml(d.outcome)}</p>
+            </div>`;
+          })
+          .join('');
+
+  const backlogHtml =
+    backlogLines.length === 0
+      ? '<div class="empty">V2 愿望池为空，所有非核心脑洞将在裁剪后安全存放于此。</div>'
+      : backlogLines
+          .map(
+            (line) => `<div class="wish-card">
+              <span>${escapeHtml(line)}</span>
+              <button type="button" class="mini-btn" data-prompt="${escapeHtml(`当前版本已经跑稳了，我想从 V2 愿望池启动这项功能：${line}`)}">🚀 规划此项</button>
+            </div>`
+          )
+          .join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UltraSD 项目全局态势驾驶舱 — ${escapeHtml(state.projectName)}</title>
+<style>
+  :root { --bg:#0b1020; --panel:#131a2e; --panel2:#1a2340; --text:#eef2ff; --muted:#94a3b8; --accent:#6366f1; --ok:#10b981; --warn:#f59e0b; --err:#ef4444; --border:#263252; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding:28px 20px 60px; }
+  .wrap { max-width:1120px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; padding:20px 24px; background:linear-gradient(135deg,#161f38,#1e1b4b); border:1px solid var(--border); border-radius:16px; }
+  h1 { font-size:1.45rem; letter-spacing:0.3px; }
+  .sub { color:var(--muted); font-size:0.88rem; margin-top:4px; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; }
+  .pill { padding:5px 12px; border-radius:999px; font-size:0.8rem; font-weight:600; background:var(--panel2); border:1px solid var(--border); }
+  .stepper { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:22px; }
+  .step { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:10px 8px; text-align:center; opacity:0.6; }
+  .step.done { opacity:1; border-color:#059669; background:rgba(16,185,129,0.09); }
+  .step.active { opacity:1; border-color:#818cf8; background:rgba(99,102,241,0.18); box-shadow:0 0 0 2px rgba(99,102,241,0.28); }
+  .step .dot { display:inline-flex; width:24px; height:24px; border-radius:50%; align-items:center; justify-content:center; font-size:0.78rem; font-weight:700; background:var(--panel2); margin-bottom:4px; }
+  .step.done .dot { background:var(--ok); color:#052e16; }
+  .step.active .dot { background:var(--accent); color:#fff; }
+  .step .lbl { display:block; font-size:0.82rem; font-weight:600; }
+  .step small { font-size:0.68rem; color:var(--muted); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:24px; }
+  .kpi { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
+  .kpi-label { color:var(--muted); font-size:0.8rem; }
+  .kpi-val { font-size:1.65rem; font-weight:800; margin-top:4px; }
+  .bar { height:7px; background:var(--panel2); border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,#6366f1,#10b981); width:${pct}%; }
+  .grid { display:grid; grid-template-columns:1.45fr 1fr; gap:18px; }
+  @media (max-width:860px) { .stepper { grid-template-columns:repeat(2,1fr); } .grid { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:18px; }
+  .card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .card h2 { font-size:1.05rem; }
+  .filters { display:flex; gap:6px; }
+  .flt-btn, .mini-btn, .act-btn { cursor:pointer; border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:8px; padding:5px 10px; font-size:0.78rem; transition:0.15s; }
+  .flt-btn.active, .flt-btn:hover, .mini-btn:hover, .act-btn:hover { border-color:#818cf8; background:rgba(99,102,241,0.22); }
+  .task-row { padding:12px 14px; border:1px solid var(--border); border-radius:11px; margin-bottom:10px; background:rgba(255,255,255,0.015); }
+  .task-main { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .task-id { font-family:monospace; font-size:0.78rem; color:#a5b4fc; background:rgba(99,102,241,0.16); padding:2px 7px; border-radius:6px; }
+  .role-badge { font-family:monospace; font-size:0.75rem; color:#6ee7b7; background:rgba(16,185,129,0.13); padding:2px 8px; border-radius:6px; }
+  .task-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .path-chip { font-size:0.73rem; background:#0f172a; padding:2px 7px; border-radius:5px; color:#cbd5e1; border:1px solid #1e293b; }
+  .status-pill { font-size:0.72rem; font-weight:700; padding:2px 9px; border-radius:99px; }
+  .st-done { background:rgba(16,185,129,0.2); color:#34d399; }
+  .st-in_progress { background:rgba(99,102,241,0.25); color:#a5b4fc; }
+  .st-rework { background:rgba(245,158,11,0.22); color:#fbbf24; }
+  .st-todo { background:rgba(148,163,184,0.18); color:#cbd5e1; }
+  .gov-card { padding:12px 14px; border-radius:11px; border-left:4px solid var(--accent); background:var(--panel2); margin-bottom:10px; }
+  .gov-l3 { border-left-color:var(--err); }
+  .gov-l2 { border-left-color:var(--warn); }
+  .gov-l1 { border-left-color:var(--ok); }
+  .gov-head { display:flex; justify-content:space-between; font-size:0.76rem; color:var(--muted); margin-bottom:4px; }
+  .gov-type { font-family:monospace; font-weight:700; color:var(--text); }
+  .gov-sum { font-size:0.86rem; margin-bottom:4px; }
+  .gov-out { font-size:0.8rem; color:#a5b4fc; }
+  .wish-card { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px dashed var(--border); border-radius:10px; margin-bottom:8px; font-size:0.85rem; }
+  .empty { color:var(--muted); font-size:0.86rem; padding:12px 4px; }
+  .prompt-dock { margin-top:10px; background:linear-gradient(135deg,#172036,#1e1b4b); border:1px solid #4338ca; border-radius:16px; padding:18px 20px; }
+  .dock-btns { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .prompt-box { display:flex; gap:8px; }
+  .prompt-box input { flex:1; background:#090d1a; border:1px solid var(--border); color:var(--text); border-radius:9px; padding:9px 12px; font-size:0.86rem; }
+  .toast { color:#34d399; font-size:0.8rem; margin-left:8px; display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🧭 UltraSD 项目全局态势驾驶舱 · ${escapeHtml(state.projectName)}</h1>
+      <p class="sub">单入口认知收敛 · AI 联合创始人制衡留痕 · 契约驱动隔离研发</p>
+    </div>
+    <div class="pills">
+      <span class="pill">阶段: ${escapeHtml(state.phase)}</span>
+      <span class="pill">弹性等级: ${escapeHtml(state.tier)}</span>
+      <span class="pill">契约版本: v${escapeHtml(state.contractRevision || 0)}</span>
+      <span class="pill">引擎: v${escapeHtml(state.version || '1.1.0')}</span>
+    </div>
+  </header>
+
+  <section class="stepper">${stepperHtml}</section>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">研发总体完成度</div>
+      <div class="kpi-val">${pct}% <small style="font-size:0.85rem;color:var(--muted)">(${done}/${total})</small></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">前置原型确认状态</div>
+      <div class="kpi-val" style="font-size:1.2rem;margin-top:10px">${state.prototypeApproved ? '✅ 已眼见为实拍板' : '⏳ 待确认 / 按等级豁免'}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">局部细节返工 / 极速微改</div>
+      <div class="kpi-val">${state.reworkCount || 0} 次 <small style="font-size:0.85rem;color:var(--muted)">/ 微改 ${state.fastTrackEdits || 0} 次</small></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">V2 愿望缓冲池储备</div>
+      <div class="kpi-val">${state.backlogCount || 0} 项</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2>🛠️ 任务进度与物理隔离锁 (WBS & Workspace Isolation)</h2>
+          <div class="filters">
+            <button type="button" class="flt-btn active" data-filter="all">全部</button>
+            <button type="button" class="flt-btn" data-filter="in_progress">进行中</button>
+            <button type="button" class="flt-btn" data-filter="rework">返工中</button>
+            <button type="button" class="flt-btn" data-filter="done">已完成</button>
+          </div>
+        </div>
+        <div id="taskList">${taskCardsHtml}</div>
+      </section>
+
+      <section class="prompt-dock">
+        <h2>💬 零门槛人工验收与新任务指令生成器（复制粘贴回唯一主会话即可）</h2>
+        <div class="dock-btns">
+          <button type="button" class="act-btn" data-prompt="我已查看全局看盘与交付界面，当前里程碑整体满意，确认验收通过！请给出下一步上线或运营建议。">✅ 里程碑全局验收通过</button>
+          <button type="button" class="act-btn" data-prompt="整体方向没问题，但有一个局部细节我想打回微调一下：">🔍 局部细节打回微调</button>
+          <button type="button" class="act-btn" data-prompt="请帮我做一次最新竞品与外部情报巡检，看看下一步迭代什么最高效。">📡 触发竞品情报雷达</button>
+        </div>
+        <div class="prompt-box">
+          <input id="promptInput" type="text" readonly value="点击上方快捷按钮或任意任务旁的「提细节微调」，一键复制回主会话发给 AI 联合创始人" />
+          <button id="copyBtn" type="button" class="act-btn">📋 复制指令</button>
+        </div>
+        <span id="copyToast" class="toast">✓ 已复制到剪贴板，直接粘贴回主会话即可！</span>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="card-head"><h2>🛡️ AI 联合创始人制衡与抗风险记录</h2></div>
+        ${decisionsHtml}
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>🌱 V2 愿望缓冲池 (Anti-Bloat Backlog)</h2></div>
+        ${backlogHtml}
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var input = document.getElementById('promptInput');
+    var toast = document.getElementById('copyToast');
+    function setPrompt(text) {
+      input.value = text;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      } else {
+        input.select();
+        document.execCommand('copy');
+      }
+      toast.style.display = 'inline';
+      setTimeout(function () { toast.style.display = 'none'; }, 2400);
+    }
+    document.querySelectorAll('[data-prompt]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setPrompt(btn.getAttribute('data-prompt')); });
+    });
+    document.getElementById('copyBtn').addEventListener('click', function () { setPrompt(input.value); });
+    document.querySelectorAll('.flt-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.flt-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var f = btn.getAttribute('data-filter');
+        document.querySelectorAll('.task-row').forEach(function (row) {
+          row.style.display = (f === 'all' || row.getAttribute('data-status') === f) ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>`;
+
+  fs.writeFileSync(path.join(udir, 'dashboard.html'), html, 'utf8');
+}
+
 function renderDashboard(projectDir, state) {
   const udir = ultrasdDir(projectDir);
   const total = state.tasks.length;
@@ -799,7 +1072,8 @@ function renderDashboard(projectDir, state) {
 
   const md = `# 📊 项目全局态势看盘 (PMO Cockpit) — ${state.projectName}
 
-- **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`  |  **契约版本**: \`v${state.contractRevision || 0}\`  |  **引擎版本**: \`v${state.version || '1.0.0'}\`
+- **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`  |  **契约版本**: \`v${state.contractRevision || 0}\`  |  **引擎版本**: \`v${state.version || '1.1.0'}\`
+- **可视化驾驶舱网页**: [\`.ultrasd/dashboard.html\`](./dashboard.html)（浏览器直开查看交互式进度看盘与一键验收生成器）
 - **研发完成度**: **${pct}%** (${done}/${total} 任务已完成，局部返工 ${state.reworkCount || 0} 次，极速微改 ${state.fastTrackEdits || 0} 次)  |  **V2 愿望池储备**: ${state.backlogCount || 0} 项
 - **原型前置确认**: ${state.prototypeApproved ? '✅ 已确认' : '⏳ 待确认/按等级豁免'}
 - **最后更新时间**: ${state.updatedAt}
@@ -829,6 +1103,7 @@ ${recentDecisions}
 `;
 
   fs.writeFileSync(path.join(udir, 'DASHBOARD.md'), md, 'utf8');
+  renderHtmlDashboard(projectDir, state, pct, done, total);
   return md;
 }
 
@@ -876,7 +1151,17 @@ function main() {
         const projectDir = path.resolve(args.project || process.cwd());
         const state = loadState(projectDir);
         renderDashboard(projectDir, state);
-        console.log(JSON.stringify({ ok: true, dashboard: path.join(ultrasdDir(projectDir), 'DASHBOARD.md') }, null, 2));
+        console.log(
+          JSON.stringify(
+            {
+              ok: true,
+              dashboardMd: path.join(ultrasdDir(projectDir), 'DASHBOARD.md'),
+              dashboardHtml: path.join(ultrasdDir(projectDir), 'dashboard.html')
+            },
+            null,
+            2
+          )
+        );
         return;
       }
       case 'status':

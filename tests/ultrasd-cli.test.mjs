@@ -17,11 +17,14 @@ function runCli(args) {
 test('UltraSD CLI v1.0 full governance, barrier amend-contract, colloquial NANO triage, .gitignore/.env scan, and cold-start resume', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ultrasd-test-'));
 
-  // 1. Init seeds protective .gitignore automatically
-  const initRes = runCli(['init', '--project', tmp, '--name', 'StudioV1']);
-  assert.equal(initRes.version, '1.0.0');
+  // 1. Init seeds protective .gitignore & visual dashboard.html automatically
+  const initRes = runCli(['init', '--project', tmp, '--name', 'StudioV1 <script>alert(1)</script>']);
+  assert.equal(initRes.version, '1.1.0');
   const gi = fs.readFileSync(path.join(tmp, '.gitignore'), 'utf8');
   assert.match(gi, /^\.env$/m);
+  const htmlDash = fs.readFileSync(path.join(tmp, '.ultrasd', 'dashboard.html'), 'utf8');
+  assert.ok(htmlDash.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), 'dashboard.html must XSS-escape project/task strings');
+  assert.ok(!htmlDash.includes('<script>alert(1)</script>'));
 
   // 2. Colloquial novice NANO triage ("招牌名字") & quota-disable redline detection
   const colloquialNano = runCli(['triage', '--request', '把网页顶部那个招牌名字改成老周电商工作室 · AI 文案百宝箱']);

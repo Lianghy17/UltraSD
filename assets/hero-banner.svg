@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="UltraSD Architecture Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d1a"/>
+      <stop offset="50%" stop-color="#111833"/>
+      <stop offset="100%" stop-color="#0c192c"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a2442" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#11172b" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="420" rx="24" fill="url(#bgGrad)"/>
+  <rect x="2" y="2" width="1196" height="416" rx="22" fill="none" stroke="#28365e" stroke-width="2"/>
+
+  <!-- Top Header -->
+  <rect x="44" y="30" width="136" height="30" rx="15" fill="#1e1b4b" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="112" y="50" fill="#a5b4fc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="700" text-anchor="middle">AGENT SKILL v1.1</text>
+
+  <text x="200" y="53" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="28" font-weight="800">UltraSD</text>
+  <text x="325" y="52" fill="#94a3b8" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="500">Principled AI Co-Founder &amp; Full-Lifecycle Product Studio</text>
+
+  <rect x="880" y="30" width="276" height="30" rx="15" fill="#062c24" stroke="#10b981" stroke-width="1.2"/>
+  <text x="1018" y="50" fill="#6ee7b7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Claude Code · Codex · Antigravity</text>
+
+  <rect x="44" y="76" width="1112" height="3" rx="1.5" fill="url(#accentGrad)" opacity="0.8"/>
+
+  <!-- Column 1: Single Human Entry -->
+  <rect x="44" y="106" width="250" height="274" rx="16" fill="url(#cardGrad)" stroke="#3b4d7e" stroke-width="1.5"/>
+  <text x="169" y="142" fill="#e0e7ff" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="800" text-anchor="middle">1 Human · 1 Session</text>
+  <text x="169" y="164" fill="#94a3b8" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" text-anchor="middle">单入口认知收敛 · 零路由负担</text>
+
+  <rect x="66" y="186" width="206" height="44" rx="10" fill="#131c36" stroke="#334155"/>
+  <text x="169" y="213" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600" text-anchor="middle">💬 自然语言提模糊想法</text>
+
+  <rect x="66" y="242" width="206" height="44" rx="10" fill="#131c36" stroke="#334155"/>
+  <text x="169" y="269" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600" text-anchor="middle">🧭 看可视化 HTML 驾驶舱</text>
+
+  <rect x="66" y="298" width="206" height="60" rx="10" fill="#172554" stroke="#6366f1"/>
+  <text x="169" y="323" fill="#a5b4fc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="700" text-anchor="middle">✅ 做大白话选择题 &amp; 验收</text>
+  <text x="169" y="343" fill="#93c5fd" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" text-anchor="middle">全局里程碑拍板 + 局部细节打回</text>
+
+  <!-- Arrow 1 -->
+  <path d="M 302 243 L 346 243" stroke="#818cf8" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="344,236 356,243 344,250" fill="#818cf8"/>
+
+  <!-- Column 2: Principled AI Co-Founder Shield -->
+  <rect x="364" y="106" width="312" height="274" rx="16" fill="url(#cardGrad)" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="520" y="142" fill="#f3e8ff" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="800" text-anchor="middle">🛡️ Principled AI Co-Founder</text>
+  <text x="520" y="164" fill="#c4b5fd" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" text-anchor="middle">反讨好 · 抗瞎指挥 · 去黑话同声传译</text>
+
+  <rect x="386" y="184" width="268" height="48" rx="10" fill="#062c24" stroke="#10b981"/>
+  <text x="520" y="205" fill="#6ee7b7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">L1 · XY 意图穿透 &amp; MVP 裁剪</text>
+  <text x="520" y="223" fill="#a7f3d0" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" text-anchor="middle">竞品差评实证纠偏，砍掉伪需求存 V2 愿望池</text>
+
+  <rect x="386" y="242" width="268" height="52" rx="10" fill="#2e1f09" stroke="#f59e0b"/>
+  <text x="520" y="263" fill="#fcd34d" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">L2 · 变更冲击波账单 &amp; 屏障同步</text>
+  <text x="520" y="282" fill="#fde68a" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" text-anchor="middle">拦截中途拍脑袋插单；坚持则防脑裂升级契约</text>
+
+  <rect x="386" y="304" width="268" height="54" rx="10" fill="#311019" stroke="#ef4444"/>
+  <text x="520" y="325" fill="#fca5a5" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">L3 · 安全与金融合规红线一票否决</text>
+  <text x="520" y="344" fill="#fecaca" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" text-anchor="middle">硬拒前端写密钥/明文密码/二清，给零负担平替</text>
+
+  <!-- Arrow 2 -->
+  <path d="M 684 243 L 728 243" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="726,236 738,243 726,250" fill="#10b981"/>
+
+  <!-- Column 3: Dual-Loop 10-Role Studio -->
+  <rect x="746" y="106" width="410" height="274" rx="16" fill="url(#cardGrad)" stroke="#10b981" stroke-width="1.8"/>
+  <text x="951" y="138" fill="#d1fae5" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="800" text-anchor="middle">⚙️ 10-Role Autonomous SDLC Studio</text>
+
+  <!-- Loop A -->
+  <rect x="766" y="154" width="370" height="72" rx="11" fill="#121d38" stroke="#3b82f6"/>
+  <text x="782" y="176" fill="#93c5fd" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="700">🔍 Loop A · 价值探索环 (Build the Right Thing)</text>
+  <text x="782" y="196" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">Market-Intel 竞品开源雷达  ➔  PM + Red-Team 红蓝军挑刺</text>
+  <text x="782" y="214" fill="#93c5fd" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">➔  UX 可点击 HTML 原型前置确认  ➔  SSoT 契约冻结</text>
+
+  <!-- Loop B -->
+  <rect x="766" y="236" width="370" height="76" rx="11" fill="#0d2329" stroke="#10b981"/>
+  <text x="782" y="258" fill="#6ee7b7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="700">🏗️ Loop B · 严密工程环 (Build It Right)</text>
+  <text x="782" y="278" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">Architect 安全自动兜底  ➔  物理隔离并发 FE / BE 编码</text>
+  <text x="782" y="296" fill="#6ee7b7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">➔  QA 自动化测试 + security-scan 静态扫描  ➔  DevOps</text>
+
+  <!-- Persistence Bar -->
+  <rect x="766" y="322" width="370" height="40" rx="10" fill="#171e36" stroke="#475569"/>
+  <text x="951" y="347" fill="#e2e8f0" font-family="monospace,Consolas,sans-serif" font-size="12" font-weight="700" text-anchor="middle">💾 .ultrasd/ SSoT + ultrasd.mjs 确定性状态门禁引擎</text>
+</svg>

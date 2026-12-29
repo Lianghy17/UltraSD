@@ -1,0 +1,11 @@
+{
+  "name": "ultrasd-marketplace",
+  "description": "Official plugin marketplace for UltraSD — Principled AI Co-Founder & Product Studio",
+  "plugins": [
+    {
+      "name": "ultrasd",
+      "source": "./",
+      "description": "Turn a single AI coding session into a Principled AI Co-Founder & 10-role Product Engineering Studio."
+    }
+  ]
+}

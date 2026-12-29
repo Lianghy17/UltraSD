@@ -1,0 +1,47 @@
+name: UltraSD CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    name: Gate Engine & 3 Real Benchmark Apps (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22+ (built-in node:sqlite & node:test)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run UltraSD CLI & Gate Engine Unit Tests
+        run: node --test tests/ultrasd-cli.test.mjs
+
+      - name: Verify Unified Public CLI Doctor & Help
+        run: |
+          node bin/ultrasd-cli.mjs --help
+          node bin/ultrasd-cli.mjs doctor
+
+      - name: Run All 3 RSI Benchmark Case Test Suites (23 E2E & Security Tests)
+        run: |
+          node --test cases/case-01-focus-habit/tests/focuspet.test.mjs
+          node --test cases/case-02-split-ledger/tests/splitsnap.test.mjs
+          node --test cases/case-03-team-prompt-vault/tests/promptvault.test.mjs
+
+      - name: Run Smoke Probes & Static Security Scans Across All Cases
+        run: |
+          node cases/case-01-focus-habit/scripts/smoke.mjs
+          node cases/case-02-split-ledger/scripts/smoke.mjs
+          node cases/case-03-team-prompt-vault/scripts/smoke.mjs
+          node skills/ultrasd/scripts/ultrasd.mjs security-scan --project cases/case-01-focus-habit
+          node skills/ultrasd/scripts/ultrasd.mjs security-scan --project cases/case-02-split-ledger
+          node skills/ultrasd/scripts/ultrasd.mjs security-scan --project cases/case-03-team-prompt-vault
