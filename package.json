@@ -28,7 +28,7 @@
     "pmo"
   ],
   "bin": {
-    "ultrasde": "./bin/ultrasde-cli.mjs"
+    "ultrasde": "bin/ultrasde-cli.mjs"
   },
   "files": [
     "bin/",
