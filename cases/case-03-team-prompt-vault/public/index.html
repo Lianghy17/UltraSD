@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>老周电商工作室 · AI 文案百宝箱</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shield-bar">
+    <span id="securityBadge">🔒 API 密钥后台保险箱已启用</span>
+    <span class="shield-sep">|</span>
+    <span id="engineStatus" class="shield-tag">网页端零密钥暴露 · 每日额度防刷熔断</span>
+  </div>
+
+  <div class="container">
+    <header class="top-header">
+      <div class="brand-area">
+        <div class="brand-row">
+          <span class="brand-icon" aria-hidden="true">🧰</span>
+          <h1 id="brandTitle">老周电商工作室 · AI 文案百宝箱</h1>
+        </div>
+        <p class="brand-sub">老周电商团队专属 · 统一爆款提示词模板 · 密钥隔离与口令加密保护</p>
+      </div>
+      <div id="userBar" class="user-bar hidden">
+        <span id="userStatus" class="user-pill"></span>
+        <button id="adminJumpBtn" type="button" class="btn btn-ghost btn-sm hidden">👑 管理后台</button>
+        <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm">退出登录</button>
+      </div>
+    </header>
+
+    <section id="loginPanel" class="card login-card">
+      <h2 class="section-title">🔐 团队成员安全登录</h2>
+      <p class="section-desc">所有口令均采用加盐哈希存储；忘记口令请联系老周 1 秒重置临时口令。</p>
+      <form id="loginForm" autocomplete="on">
+        <label class="field-label" for="loginUsername">登录账号</label>
+        <input id="loginUsername" name="username" type="text" required placeholder="请输入账号，如 xiaochen 或 laozhou" />
+        <label class="field-label" for="loginPassword">登录口令</label>
+        <input id="loginPassword" name="password" type="password" required placeholder="请输入登录口令" />
+        <div id="loginError" class="alert alert-error hidden" role="alert"></div>
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block">立即进入工作台</button>
+      </form>
+      <div class="demo-hint">
+        <div class="demo-hint-title">💡 本地体验快捷填入（零硬编码接口密钥）：</div>
+        <div class="demo-actions">
+          <button id="fillStaffBtn" type="button" class="btn btn-chip">快捷填入演示员工（小陈: xiaochen / Chen-8888）</button>
+          <button id="fillBossBtn" type="button" class="btn btn-chip">填入老板账号（laozhou，通过老板自己的口令登录）</button>
+        </div>
+      </div>
+    </section>
+
+    <main id="workspacePanel" class="hidden">
+      <section class="card">
+        <div class="workspace-bar">
+          <div>
+            <h2 class="section-title">✨ 爆款电商文案生成台</h2>
+            <p class="section-desc">选择平台高转化结构模板，由服务端安全托管引擎生成可发布文案。</p>
+          </div>
+          <span id="quotaBadge" class="quota-badge">今日额度: 0 / 50</span>
+        </div>
+
+        <div class="workspace-grid">
+          <form id="generateForm">
+            <span class="field-label">1. 选择电商平台模板</span>
+            <div id="templateGroup" class="tpl-group" role="radiogroup" aria-label="文案模板选择">
+              <button type="button" class="tpl-btn active" data-template="xhs">📕 小红书种草笔记</button>
+              <button type="button" class="tpl-btn" data-template="taobao">🧡 淘宝高转化标题卖点</button>
+              <button type="button" class="tpl-btn" data-template="douyin">🎵 抖音30秒口播脚本</button>
+            </div>
+            <label class="field-label" for="productNameInput">2. 商品名称</label>
+            <input id="productNameInput" type="text" maxlength="120" required placeholder="例如：云感冰丝防晒衣 / 冷萃黑咖啡液" />
+            <label class="field-label" for="sellingPointsInput">3. 核心卖点（逗号、顿号或换行分隔）</label>
+            <textarea id="sellingPointsInput" rows="4" maxlength="800" required placeholder="例如：UPF50+原纱防晒、上身立降5℃凉感、机洗50次不掉防晒力、显瘦连帽剪裁"></textarea>
+            <div id="genError" class="alert alert-error hidden" role="alert"></div>
+            <div class="btn-row">
+              <button id="generateBtn" type="submit" class="btn btn-primary">⚡ 一键生成爆款文案</button>
+              <button id="copyOutputBtn" type="button" class="btn btn-ghost">📋 一键复制文案</button>
+            </div>
+          </form>
+
+          <div class="output-col">
+            <div id="adLawBanner" class="ad-law-banner hidden" role="alert"></div>
+            <div class="output-panel">
+              <div class="output-head">
+                <span id="outputMeta">待生成文案预览</span>
+                <span>服务端安全代理 · 零密钥泄露</span>
+              </div>
+              <pre id="outputBox" class="output-box">请在左侧选择模板并输入商品名称与核心卖点，点击「⚡ 一键生成爆款文案」。</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-section">
+          <div class="history-head">
+            <h3 class="sub-title">🕒 最近生成记录（点击可回填预览）</h3>
+            <span id="historyCount" class="muted-text">共 0 条</span>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <section id="adminPanel" class="card hidden">
+        <div class="admin-header">
+          <div>
+            <h2 class="section-title">👑 老周老板管理后台 · 团队额度与口令救急</h2>
+            <p class="section-desc">密码全程加盐哈希不可逆存储；忘密码点「🔑 一键重置临时口令」即刻生成新口令并作废旧会话。</p>
+          </div>
+          <div class="admin-top-actions">
+            <button id="refreshStaffBtn" type="button" class="btn btn-ghost btn-sm">🔄 刷新用量</button>
+            <button id="exportAuditBtn" type="button" class="btn btn-ghost btn-sm">📥 导出审计记录</button>
+          </div>
+        </div>
+
+        <div id="tempPwdBanner" class="reset-banner hidden" role="status">
+          <div class="reset-info">
+            <span id="tempPwdLabel"></span>
+            <code id="tempPwdCode" class="code-badge"></code>
+            <span class="reset-sub">（旧登录会话已即时作废）</span>
+          </div>
+          <button id="copyTempPwdBtn" type="button" class="btn btn-ghost btn-sm">📋 复制临时口令</button>
+        </div>
+
+        <form id="addStaffForm" class="add-staff-bar">
+          <input id="newStaffUsername" type="text" maxlength="40" required placeholder="新员工登录账号（如 xiaoai）" />
+          <input id="newStaffDisplayName" type="text" maxlength="40" required placeholder="员工姓名与岗位（如 小艾·抖音编导）" />
+          <button id="addStaffBtn" type="submit" class="btn btn-primary">➕ 新增员工账号</button>
+        </form>
+
+        <div class="table-wrap">
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th>员工姓名 / 账号</th>
+                <th>今日调用额度</th>
+                <th>账号与防刷状态</th>
+                <th>安全救急与权限操作</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

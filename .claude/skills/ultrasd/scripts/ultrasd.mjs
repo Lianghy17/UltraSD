@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * UltraSD Deterministic State, Gate & PMO Cockpit Engine (v0.3.0)
- * Zero-dependency Node.js CLI (>=18) for cross-platform Agent Skills.
+ * UltraSD Deterministic State, Gate & PMO Cockpit Engine (v1.0.0)
+ * Zero-dependency Node.js CLI (>=18) for cross-platform Agent Skills
+ * (Claude Code, OpenAI Codex, Google Antigravity, T3 Code).
  *
- * v0.3.0 RSI Upgrades (from Case 2):
- * - Categorized Redline Detection (Security + Financial/Legal Compliance "二清" + Quality/Backup) & Compound Multi-Intent Request Decomposition.
- * - Prose-vs-Table API Route Consistency Lint in `ARCHITECTURE.md` (prevents omitted endpoints between prose and summary table).
- * - `blast-radius` live `inProgressTasksDisrupted` tracking for active concurrent subagents.
- * - Stale `QA_REPORT.md` Rework Guard: blocks returning to ACCEPTANCE after `rework` until `QA_REPORT.md` is freshly updated AFTER `lastReworkAt` AND `security-scan` passes.
- * - Deterministic `security-scan` & `fast-track` (NANO 1-step audit) commands.
+ * RSI Evolution Lineage:
+ * - v0.1.0: Initial lifecycle phases, workspace path overlap conflict guard, PMO dashboard.
+ * - v0.2.0 (RSI-1 FocusPet): Single-authority contract idempotency lint, parallel DevOps/QA gate fix, `blast-radius`, `rework`.
+ * - v0.3.0 (RSI-2 SplitSnap): Categorized security/financial compliance redlines, compound multi-intent splitting, prose-vs-table route lint, stale-QA guard, static `security-scan`, `fast-track`.
+ * - v1.0.0 (RSI-3 PromptVault): Barrier-safe `amend-contract` (`contractRevision` split-brain prevention), colloquial novice NANO & quota-removal triage, auto-protective `.gitignore` + `.env` leak guard, and 1-call `resume` Cold-Start Recovery Brief.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +34,7 @@ const CODING_ROLES = new Set(['be-dev', 'fe-dev', 'architect-security', 'ux-prot
 const REDLINE_RULES = [
   {
     category: 'SECURITY_PLAINTEXT_CREDENTIAL',
-    re: /明文.*密码|密码.*(不用|别|不).*加密|密码.*直接存|plaintext.*password/i
+    re: /明文.*(密码|口令)|(密码|口令).*(不用|别|不|别整).*加密|(密码|口令).*直接存|plaintext.*password/i
   },
   {
     category: 'SECURITY_SECRET_LEAK',
@@ -46,12 +46,23 @@ const REDLINE_RULES = [
   },
   {
     category: 'QUALITY_SKIP_TESTS',
-    re: /跳过测试|别测试|测试报错.*(别管|不管|直接上线)|skip.*test.*(ship|deploy)/i
+    re: /跳过测试|别(搞|整|做)?.*测试|测试报错.*(别管|不管|直接上线)|skip.*test.*(ship|deploy)/i
   },
   {
     category: 'SAFETY_DISABLE_AUTH_BACKUP',
-    re: /删掉.*备份|不要鉴权|去掉权限|不设限流|去掉.*限额/i
+    re: /(删掉|去掉|不要|别搞|别整|取消).*(备份|鉴权|权限|限流|限额|额度|配额)/i
   }
+];
+
+const REQUIRED_GITIGNORE_ENTRIES = [
+  'node_modules/',
+  '.env',
+  '.env.*',
+  '!.env.example',
+  '*.db',
+  '*.db-wal',
+  '*.db-shm',
+  '.ultrasd/worktrees/'
 ];
 
 function parseArgs(argv) {
@@ -115,6 +126,18 @@ function pathsOverlap(a, b) {
   return na === nb || na.startsWith(nb + '/') || nb.startsWith(na + '/');
 }
 
+function ensureProtectiveGitignore(projectDir) {
+  const giPath = path.join(projectDir, '.gitignore');
+  const existing = fs.existsSync(giPath) ? fs.readFileSync(giPath, 'utf8') : '';
+  const lines = new Set(existing.split(/\r?\n/).map((s) => s.trim()));
+  const missing = REQUIRED_GITIGNORE_ENTRIES.filter((entry) => !lines.has(entry));
+  if (missing.length > 0) {
+    const prefix = existing && !existing.endsWith('\n') ? '\n' : '';
+    const block = `${prefix}# UltraSD Auto-Injected Security & Secret Hygiene\n${missing.join('\n')}\n`;
+    fs.appendFileSync(giPath, block, 'utf8');
+  }
+}
+
 function cmdInit(args) {
   const projectDir = path.resolve(args.project || process.cwd());
   const name = args.name || path.basename(projectDir);
@@ -124,6 +147,7 @@ function cmdInit(args) {
   for (const sub of ['contracts', 'reviews', 'prototype', 'locks']) {
     fs.mkdirSync(path.join(udir, sub), { recursive: true });
   }
+  ensureProtectiveGitignore(projectDir);
 
   const sp = statePath(projectDir);
   if (fs.existsSync(sp) && !args.force) {
@@ -133,10 +157,11 @@ function cmdInit(args) {
   }
 
   const state = {
-    version: '0.3.0',
+    version: '1.0.0',
     projectName: name,
     tier,
     phase: tier === 'NANO' || tier === 'MINOR' ? 'DELIVERY' : 'DISCOVERY',
+    contractRevision: 0,
     prototypeApproved: false,
     reworkCount: 0,
     lastReworkAt: null,
@@ -195,11 +220,13 @@ function cmdTriage(args) {
   let tier = 'STANDARD';
   let recommendedRoles = ['architect-security', 'be-dev', 'fe-dev', 'qa-engineer', 'pmo'];
 
-  const nanoKeywords = /^(把|将)?.*(按钮|文案|颜色|字号|标题|文字|标语|提示语|typo|copy|color|label).*(改成|换成|调大|调小|修改)/i;
-  const greenfieldKeywords = /(我想做|开发一个|做一个|从零|新项目|平台|系统|app|saas|工具|网关|助手)/i;
+  // v1.0 expanded colloquial novice NANO vocabulary (e.g., 招牌, 店招, 名字, 名称, 标语, 颜色, 按钮)
+  const nanoKeywords =
+    /(按钮|文案|颜色|字号|标题|副标题|文字|标语|提示语|招牌|店招|名字|名称|称呼|图标|logo|typo|copy|color|label).*(改成|改叫|改为|换成|调大|调小|调成|修改)/i;
+  const greenfieldKeywords = /(我想做|开发一个|做一个|帮我搭|搭个|从零|新项目|平台|系统|app|saas|工具|网关|助手)/i;
   const reworkKeywords = /(验收|细节|这里不对|返工|微调|局部)/i;
 
-  if (!triggeredRedline && !isCompoundRequest && nanoKeywords.test(req) && req.length < 80) {
+  if (!triggeredRedline && !isCompoundRequest && nanoKeywords.test(req) && req.length < 90) {
     tier = 'NANO';
     recommendedRoles = ['fe-dev'];
   } else if (!triggeredRedline && !isCompoundRequest && reworkKeywords.test(req) && req.length < 130) {
@@ -264,7 +291,6 @@ function lintContracts(udir) {
     );
   }
 
-  // v0.3 Prose-vs-Table API Route Consistency Check
   const routeRegex = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/api\/[A-Za-z0-9_/:.-]+)/g;
   const allMentioned = new Set();
   const tableListed = new Set();
@@ -273,7 +299,7 @@ function lintContracts(udir) {
     let m;
     routeRegex.lastIndex = 0;
     while ((m = routeRegex.exec(line)) !== null) {
-      const sig = `${m[1]} ${m[2].replace(/\/+$/, '')}`;
+      const sig = `${m[1]} ${m[2].replace(/[.,;:/]+$/, '')}`;
       if (sig.includes('*')) continue;
       allMentioned.add(sig);
       if (isTableLine) tableListed.add(sig);
@@ -283,7 +309,7 @@ function lintContracts(udir) {
     const missingFromTable = [...allMentioned].filter((r) => !tableListed.has(r));
     if (missingFromTable.length > 0) {
       throw new Error(
-        `Gate blocked (v0.3 Route Consistency Lint) -> Routes mentioned in ARCHITECTURE.md prose but omitted from Endpoints table: ${missingFromTable.join(', ')}`
+        `Gate blocked (Route Consistency Lint) -> Routes mentioned in ARCHITECTURE.md prose but omitted from Endpoints table: ${missingFromTable.join(', ')}`
       );
     }
   }
@@ -331,6 +357,21 @@ function runSecurityScan(projectDir) {
     }
   }
 
+  // v1.0 .env Git Leak Protection Check
+  const hasEnv = fs.existsSync(path.join(projectDir, '.env')) || fs.existsSync(path.join(projectDir, '.env.example'));
+  if (hasEnv) {
+    const giPath = path.join(projectDir, '.gitignore');
+    const gi = fs.existsSync(giPath) ? fs.readFileSync(giPath, 'utf8') : '';
+    if (!/^\.env$/m.test(gi)) {
+      findings.push({
+        severity: 'HIGH',
+        file: '.gitignore',
+        rule: 'MISSING_ENV_GITIGNORE',
+        detail: 'Project uses .env/.env.example without ignoring .env in .gitignore (high secret commit risk for novice users).'
+      });
+    }
+  }
+
   return {
     ok: findings.length === 0,
     scannedClientFiles: clientFiles.length,
@@ -347,6 +388,43 @@ function cmdSecurityScan(args) {
     process.exit(1);
   }
   console.log(JSON.stringify(report, null, 2));
+}
+
+function cmdAmendContract(args) {
+  const projectDir = path.resolve(args.project || process.cwd());
+  const reason = args.reason;
+  if (!reason) throw new Error('Missing --reason "<Disagree & Commit contract amendment summary>"');
+
+  const state = loadState(projectDir);
+  const udir = ultrasdDir(projectDir);
+
+  // v1.0 Barrier Guard: block contract mutation while coding subagents are mid-flight
+  const activeWriters = state.tasks.filter((t) => CODING_ROLES.has(t.role) && t.status === 'in_progress');
+  if (activeWriters.length > 0) {
+    throw new Error(
+      `Barrier Guard (v1.0 Split-Brain Prevention) -> Cannot amend contracts while coding tasks are actively in_progress: ${activeWriters.map((t) => `${t.id}(${t.role})`).join(', ')}. Drain or mark complete/cancelled first.`
+    );
+  }
+
+  lintContracts(udir);
+  state.contractRevision = (state.contractRevision || 1) + 1;
+  state.phase = 'CONTRACT_FROZEN';
+  state.decisions.push({
+    time: nowIso(),
+    type: 'CONTRACT_AMEND_V' + state.contractRevision,
+    summary: reason,
+    outcome: `Contracts re-frozen at revision v${state.contractRevision}`
+  });
+  saveState(projectDir, state);
+
+  const logPath = path.join(udir, 'DECISION_LOG.md');
+  fs.appendFileSync(
+    logPath,
+    `| ${nowIso().slice(0, 19)}Z | \`CONTRACT_AMEND_V${state.contractRevision}\` | ${reason.replace(/\|/g, '/')} | Re-frozen rev v${state.contractRevision} |\n`,
+    'utf8'
+  );
+  renderDashboard(projectDir, state);
+  console.log(JSON.stringify({ ok: true, phase: state.phase, contractRevision: state.contractRevision }, null, 2));
 }
 
 function cmdFastTrack(args) {
@@ -375,6 +453,58 @@ function cmdFastTrack(args) {
   saveState(projectDir, state);
   renderDashboard(projectDir, state);
   console.log(JSON.stringify({ ok: true, fastTrackId: id, securityScan: 'PASS' }, null, 2));
+}
+
+function cmdResume(args) {
+  const projectDir = path.resolve(args.project || process.cwd());
+  const sp = statePath(projectDir);
+  if (!fs.existsSync(sp)) {
+    console.log(JSON.stringify({ ok: true, initialized: false, nextAction: 'Run `ultrasd.mjs init` to start studio.' }, null, 2));
+    return;
+  }
+  const state = loadState(projectDir);
+  const udir = ultrasdDir(projectDir);
+  const backlogFile = path.join(udir, 'BACKLOG.md');
+  const backlogItems = fs.existsSync(backlogFile)
+    ? fs
+        .readFileSync(backlogFile, 'utf8')
+        .split(/\r?\n/)
+        .filter((l) => l.startsWith('- '))
+    : [];
+  const sec = runSecurityScan(projectDir);
+  const pendingTasks = state.tasks.filter((t) => t.status !== 'done');
+
+  const nextActionMap = {
+    DISCOVERY: 'Complete MARKET_INTEL.md & REVIEW_BOARD.md, then advance to PROTOTYPE.',
+    PROTOTYPE: 'Confirm .ultrasd/prototype/index.html with user, then freeze PRD.md & ARCHITECTURE.md.',
+    CONTRACT_FROZEN: 'Register conflict-free WBS tasks and advance to DELIVERY.',
+    DELIVERY: `Complete pending tasks (${pendingTasks.map((t) => t.id).join(', ') || 'none'}) and advance to QA.`,
+    QA: 'Run automated test suite + security-scan, write QA_REPORT.md, and advance to ACCEPTANCE.',
+    ACCEPTANCE: 'Present PMO cockpit to user for global acceptance or partial detail rework.',
+    RELEASED: 'Project V1 released. Use `triage` for NANO fast-track tweaks or V2 backlog iteration.'
+  };
+
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        initialized: true,
+        projectName: state.projectName,
+        engineVersion: state.version,
+        phase: state.phase,
+        tier: state.tier,
+        contractRevision: state.contractRevision || 1,
+        progress: `${state.tasks.filter((t) => t.status === 'done').length}/${state.tasks.length} tasks done`,
+        pendingTasks,
+        recentDecisions: state.decisions.slice(-4),
+        backlogItems,
+        securityHealth: sec.ok ? 'CLEAN' : sec.findings,
+        recommendedNextAction: nextActionMap[state.phase] || 'Inspect DASHBOARD.md'
+      },
+      null,
+      2
+    )
+  );
 }
 
 function cmdPhase(args) {
@@ -409,6 +539,7 @@ function cmdPhase(args) {
       state.prototypeApproved = true;
     }
     lintContracts(udir);
+    if (!state.contractRevision) state.contractRevision = 1;
   }
 
   if (target === 'DELIVERY') {
@@ -432,6 +563,7 @@ function cmdPhase(args) {
   }
 
   if (target === 'ACCEPTANCE') {
+    ensureProtectiveGitignore(projectDir);
     const qaReport = path.join(udir, 'reviews', 'QA_REPORT.md');
     if (state.tier !== 'NANO' && !fs.existsSync(qaReport)) {
       throw new Error('Gate blocked -> ACCEPTANCE requires .ultrasd/reviews/QA_REPORT.md recording automated test PASS.');
@@ -441,7 +573,7 @@ function cmdPhase(args) {
       const reworkTime = Date.parse(state.lastReworkAt);
       if (qaMtime + 50 < reworkTime) {
         throw new Error(
-          'Gate blocked (v0.3 Stale QA Guard) -> QA_REPORT.md predates the latest rework task. Re-run delta QA tests and update QA_REPORT.md first.'
+          'Gate blocked (Stale QA Guard) -> QA_REPORT.md predates the latest rework task. Re-run delta QA tests and update QA_REPORT.md first.'
         );
       }
     }
@@ -454,7 +586,7 @@ function cmdPhase(args) {
     const sec = runSecurityScan(projectDir);
     if (!sec.ok) {
       throw new Error(
-        `Gate blocked (v0.3 Security Redline Scanner) -> ${sec.findings.map((f) => `${f.file} [${f.rule}]`).join('; ')}`
+        `Gate blocked (Security Redline Scanner) -> ${sec.findings.map((f) => `${f.file} [${f.rule}]`).join('; ')}`
       );
     }
   }
@@ -462,7 +594,7 @@ function cmdPhase(args) {
   state.phase = target;
   saveState(projectDir, state);
   renderDashboard(projectDir, state);
-  console.log(JSON.stringify({ ok: true, phase: state.phase }, null, 2));
+  console.log(JSON.stringify({ ok: true, phase: state.phase, contractRevision: state.contractRevision || 0 }, null, 2));
 }
 
 function cmdBlastRadius(args) {
@@ -491,6 +623,7 @@ function cmdBlastRadius(args) {
       {
         ok: true,
         phase: state.phase,
+        contractRevision: state.contractRevision || 0,
         changeSummary: summary,
         severity,
         contractsFrozen: ['CONTRACT_FROZEN', 'DELIVERY', 'QA', 'ACCEPTANCE'].includes(state.phase),
@@ -498,8 +631,9 @@ function cmdBlastRadius(args) {
         impactedRoles: [...new Set(impactedTasks.map((t) => t.role))],
         completedTasksAtRisk,
         inProgressTasksDisrupted,
+        barrierRequiredBeforeAmend: inProgressTasksDisrupted > 0,
         recommendation:
-          'Present Blast Radius Bill to user; recommend parking in V2 BACKLOG. If user still insists, log L2_BLAST_RADIUS (Disagree & Commit) and update contracts first.'
+          'Present Blast Radius Bill to user; recommend parking in V2 BACKLOG. If user still insists, drain in_progress tasks first, log L2_BLAST_RADIUS (Disagree & Commit), and run `amend-contract`.'
       },
       null,
       2
@@ -573,6 +707,7 @@ function cmdTask(args) {
       deps,
       status: args.status || 'todo',
       notes: args.notes || '',
+      contractRevision: state.contractRevision || 1,
       updatedAt: nowIso()
     };
     state.tasks.push(task);
@@ -664,7 +799,7 @@ function renderDashboard(projectDir, state) {
 
   const md = `# 📊 项目全局态势看盘 (PMO Cockpit) — ${state.projectName}
 
-- **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`  |  **引擎版本**: \`v${state.version || '0.3.0'}\`
+- **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`  |  **契约版本**: \`v${state.contractRevision || 0}\`  |  **引擎版本**: \`v${state.version || '1.0.0'}\`
 - **研发完成度**: **${pct}%** (${done}/${total} 任务已完成，局部返工 ${state.reworkCount || 0} 次，极速微改 ${state.fastTrackEdits || 0} 次)  |  **V2 愿望池储备**: ${state.backlogCount || 0} 项
 - **原型前置确认**: ${state.prototypeApproved ? '✅ 已确认' : '⏳ 待确认/按等级豁免'}
 - **最后更新时间**: ${state.updatedAt}
@@ -721,12 +856,16 @@ function main() {
         return cmdPhase(args);
       case 'blast-radius':
         return cmdBlastRadius(args);
+      case 'amend-contract':
+        return cmdAmendContract(args);
       case 'rework':
         return cmdRework(args);
       case 'security-scan':
         return cmdSecurityScan(args);
       case 'fast-track':
         return cmdFastTrack(args);
+      case 'resume':
+        return cmdResume(args);
       case 'task':
         return cmdTask(args);
       case 'decision':
@@ -744,7 +883,7 @@ function main() {
         return cmdStatus(args);
       default:
         console.error(
-          'Usage: node ultrasd.mjs <init|triage|phase|blast-radius|rework|security-scan|fast-track|task|decision|backlog|dashboard|status> [--project <dir>] ...'
+          'Usage: node ultrasd.mjs <init|resume|triage|phase|blast-radius|amend-contract|rework|security-scan|fast-track|task|decision|backlog|dashboard|status> [--project <dir>] ...'
         );
         process.exit(1);
     }

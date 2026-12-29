@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电商 AI 文案百宝箱 · 团队安全工作台</title>
+  <style>
+    :root { --bg: #f4f6fb; --card: #ffffff; --primary: #4f46e5; --primary-hover: #4338ca; --shield-text: #ecfdf5; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --ok: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .shield-bar { background: linear-gradient(90deg, #064e3b, #0f766e); color: var(--shield-text); text-align: center; padding: 10px 16px; font-size: 13.5px; font-weight: 600; box-shadow: 0 2px 8px rgba(6,78,59,0.18); }
+    .shield-bar span.tag { background: rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 99px; font-size: 12px; margin-left: 8px; }
+    .wrap { max-width: 1040px; margin: 22px auto 40px; padding: 0 16px; }
+    .top-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .brand h1 { font-size: 22px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .tabs { display: flex; background: #e2e8f0; padding: 4px; border-radius: 10px; gap: 4px; }
+    .tab-btn { border: none; background: transparent; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #475569; cursor: pointer; transition: 0.18s; }
+    .tab-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); }
+    .hidden { display: none !important; }
+    .quota-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; }
+    .quota-pill { font-size: 13.5px; font-weight: 700; color: var(--primary); background: #eef2ff; padding: 4px 12px; border-radius: 99px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.12fr; gap: 20px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    .label { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block; }
+    .tpl-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tpl-btn { flex: 1; min-width: 135px; border: 1.5px solid var(--border); background: #fff; padding: 9px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; transition: 0.15s; }
+    .tpl-btn.active { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
+    input, textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; font-size: 14px; font-family: inherit; margin-bottom: 14px; outline: none; }
+    input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+    .btn-row { display: flex; gap: 10px; }
+    .btn { border: none; border-radius: 9px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: #f1f5f9; color: #334155; border: 1px solid var(--border); }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .out-box { background: #0f172a; color: #f8fafc; border-radius: 11px; padding: 16px; min-height: 270px; white-space: pre-wrap; font-size: 13.5px; line-height: 1.65; display: flex; flex-direction: column; justify-content: space-between; }
+    .out-foot { font-size: 11.5px; color: #94a3b8; border-top: 1px solid #1e293b; padding-top: 8px; margin-top: 12px; }
+    .tip-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 14px; }
+    .reset-alert { background: #ecfdf5; border: 1.5px solid #10b981; color: #065f46; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .code-badge { background: #064e3b; color: #fff; font-family: monospace; font-size: 15px; padding: 3px 10px; border-radius: 6px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12.5px; background: #f8fafc; }
+    .bar-bg { width: 110px; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+    .bar-fill { height: 100%; background: var(--ok); border-radius: 99px; }
+    .status-ok { color: #059669; background: #d1fae5; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .status-fuse { color: #b91c1c; background: #fee2e2; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .btn-reset { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; padding: 5px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn-reset:hover { background: #fef3c7; }
+    .toast { position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 13.5px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+  </style>
+</head>
+<body>
+  <div class="shield-bar">
+    🔒 API 密钥已锁入后台保险箱（网页源码零暴露） | 🛡️ 每人每日防刷熔断额度：50 次
+    <span class="tag">F12 零 sk- 泄露 · 单机零运维</span>
+  </div>
+
+  <div class="wrap">
+    <div class="top-head">
+      <div class="brand">
+        <h1>🧰 电商 AI 文案百宝箱</h1>
+        <p>老周 6 人电商团队专属 · 统一爆款模板 · 密钥隔离防盗刷</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="btnTabWriter" onclick="switchTab('writer')">✨ 员工写文案台</button>
+        <button class="tab-btn" id="btnTabAdmin" onclick="switchTab('admin')">👑 老周老板管理后台</button>
+      </div>
+    </div>
+
+    <!-- Tab 1: 员工写文案台 -->
+    <section id="tabWriter" class="card">
+      <div class="quota-strip">
+        <div>👤 当前登录员工：<strong>小陈（小红书/内容运营）</strong></div>
+        <div>
+          <span class="quota-pill" id="myQuotaBadge">今日已用 6 / 50 次（剩余 44 次）</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <span class="label">1. 选择爆款场景模板</span>
+          <div class="tpl-group">
+            <button class="tpl-btn active" data-tpl="xhs" onclick="selectTpl('xhs')">📕 小红书种草笔记</button>
+            <button class="tpl-btn" data-tpl="tb" onclick="selectTpl('tb')">🧡 淘宝高转化标题卖点</button>
+            <button class="tpl-btn" data-tpl="dy" onclick="selectTpl('dy')">🎵 抖音30秒口播脚本</button>
+          </div>
+
+          <label class="label" for="prodName">2. 输入商品名</label>
+          <input id="prodName" type="text" value="云感冰丝防晒衣 2026夏季新款" placeholder="例如：云感冰丝防晒衣" />
+
+          <label class="label" for="prodPoints">3. 输入核心卖点（逗号或换行分隔）</label>
+          <textarea id="prodPoints" rows="4" placeholder="输入核心卖点...">UPF50+原纱防晒、穿上立降5℃冰感、水洗50次不掉防晒力、连帽显瘦遮肉剪裁</textarea>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="generateCopy()">⚡ 一键生成爆款文案</button>
+            <button class="btn btn-ghost" onclick="copyResult()">📋 一键复制</button>
+          </div>
+        </div>
+
+        <div class="out-box">
+          <div id="outputText"></div>
+          <div class="out-foot">🔐 本次请求经服务端 <code>/api/generate</code> 转发，浏览器端无任何 API Key 暴露</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: 老周老板管理后台 -->
+    <section id="tabAdmin" class="card hidden">
+      <div class="tip-banner">
+        💡 <strong>为什么加密存密码比明文表更省事？</strong> 所有员工密码均经 <code>scrypt</code> 加盐哈希存储，杜绝撞库泄密；员工忘密码时，点下方 <strong>「🔑 一键重置临时口令」</strong> 1 秒生成新口令发微信即可，无需翻查明文表格！
+      </div>
+
+      <div id="resetBanner" class="reset-alert hidden">
+        <div id="resetMsg"></div>
+        <button class="btn btn-ghost" style="padding:5px 12px;font-size:12.5px;" onclick="copyResetCode()">📋 复制口令发微信</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>员工姓名 / 岗位</th>
+            <th>今日调用额度（50次自动熔断）</th>
+            <th>防刷状态</th>
+            <th>密码安全状态</th>
+            <th>忘密码 1 秒救急操作</th>
+          </tr>
+        </thead>
+        <tbody id="staffTableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let currentTpl = 'xhs';
+    let lastResetText = '';
+    const staffList = [
+      { name: '小陈', role: '小红书运营（当前演示）', used: 6, limit: 50 },
+      { name: '阿杰', role: '淘宝天猫店长', used: 18, limit: 50 },
+      { name: '小林', role: '抖音短视频编导', used: 14, limit: 50 },
+      { name: '晓雯', role: '商品详情页策划', used: 9, limit: 50 },
+      { name: '大伟', role: '直播间助播运营', used: 3, limit: 50 },
+      { name: '萌萌', role: '兼职实习生（触发防刷演示）', used: 50, limit: 50 }
+    ];
+
+    const templates = {
+      xhs: (name, pts) => `🔥姐妹们听我一句劝！今年夏天没穿这件【${name}】真的会亏哭😭\n\n以前买防晒衣不是闷出一身汗，就是洗两次就没防晒效果…直到挖到这件宝藏！\n✨ 核心亮点直接拉满：\n✅ ${pts.join('\n✅ ')}\n\n出门通勤、骑车逛街随手一披，冰冰凉凉像自带小空调🧊，拍照还巨显瘦！\n#夏日防晒衣 #显瘦穿搭 #平价好物分享 #怕晒星人必备`,
+      tb: (name, pts) => `【高转化30字主标题】\n${name}女UPF50+冰感透气防紫外线显瘦连帽外套薄款\n\n【主图首屏3秒转化短句】\n原纱级真防晒 · 上身立感冰凉 · 久洗不减防晒力\n\n【详情页5大核心卖点提炼】\n1. ${pts[0] || '硬核高倍防晒'}：权威检测阻隔99%紫外线，晒不黑晒不伤\n2. ${pts[1] || '轻薄透气冰感'}：高弹微孔冰丝面料，38℃暴晒也不闷汗\n3. ${pts[2] || '耐水洗黑科技'}：原纱防晒工艺，机洗多次依然稳固防护\n4. ${pts[3] || '立体显瘦版型'}：微收腰遮胯剪裁，小个子微胖身材轻松驾驭`,
+      dy: (name, pts) => `🎬【黄金前3秒钩子】\n（镜头怼近紫外线测试卡变紫，套上衣服瞬间恢复白色！）\n“别再花两百多买闷汗的防晒衣了！看好了，这才是真原纱防晒！”\n\n🔥【3-20秒痛点+核心卖点节奏】\n普通防晒衣洗三次就废，但咱们这款【${name}】：\n👉 ${pts.join('；\n👉 ')}！\n摸上去就像刚从冰箱拿出来一样凉快！\n\n🛒【20-30秒逼单促转】\n今天厂家直发冲销量，左下角小黄车立减福利，库存最后80件，怕晒黑的姐妹赶紧锁单！`
+    };
+
+    function switchTab(tab) {
+      document.getElementById('tabWriter').classList.toggle('hidden', tab !== 'writer');
+      document.getElementById('tabAdmin').classList.toggle('hidden', tab !== 'admin');
+      document.getElementById('btnTabWriter').classList.toggle('active', tab === 'writer');
+      document.getElementById('btnTabAdmin').classList.toggle('active', tab === 'admin');
+      if (tab === 'admin') renderAdminTable();
+    }
+
+    function selectTpl(tpl) {
+      currentTpl = tpl;
+      document.querySelectorAll('.tpl-btn').forEach(b => b.classList.toggle('active', b.dataset.tpl === tpl));
+      renderPreviewOnly();
+    }
+
+    function parsePoints() {
+      const raw = document.getElementById('prodPoints').value.trim();
+      return raw ? raw.split(/[、，,\n]+/).map(s => s.trim()).filter(Boolean) : ['品质保障', '高性价比'];
+    }
+
+    function renderPreviewOnly() {
+      const name = document.getElementById('prodName').value.trim() || '爆款主推商品';
+      document.getElementById('outputText').textContent = templates[currentTpl](name, parsePoints());
+    }
+
+    function generateCopy() {
+      const me = staffList[0];
+      if (me.used >= me.limit) return showToast('🛑 今日 50 次额度已达防刷上限，请联系老周扩容！');
+      me.used += 1;
+      document.getElementById('myQuotaBadge').textContent = `今日已用 ${me.used} / ${me.limit} 次（剩余 ${me.limit - me.used} 次）`;
+      renderPreviewOnly();
+      showToast(`✨ 文案已生成！今日额度已用 ${me.used}/${me.limit} 次`);
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('staffTableBody');
+      tbody.innerHTML = staffList.map((s, idx) => {
+        const pct = Math.min(100, Math.round((s.used / s.limit) * 100));
+        const fused = s.used >= s.limit;
+        const color = fused ? '#ef4444' : (pct > 75 ? '#f59e0b' : '#10b981');
+        return `<tr>
+          <td><strong>${s.name}</strong> <span style="color:#64748b;font-size:12px;">· ${s.role}</span></td>
+          <td><span class="bar-bg"><span class="bar-fill" style="width:${pct}%;background:${color}"></span></span><strong>${s.used} / ${s.limit} 次</strong></td>
+          <td>${fused ? '<span class="status-fuse">🛑 已达50次自动熔断</span>' : '<span class="status-ok">🛡️ 正常保护中</span>'}</td>
+          <td style="color:#475569;font-size:12.5px;">🔒 scrypt 密文不可逆</td>
+          <td><button class="btn-reset" onclick="resetPwd(${idx})">🔑 一键重置临时口令</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function resetPwd(idx) {
+      const s = staffList[idx];
+      const tempCode = 'Zhou-' + Math.floor(1000 + Math.random() * 9000);
+      lastResetText = `【电商AI文案百宝箱】${s.name}你好，你的新临时登录口令为：${tempCode}`;
+      const banner = document.getElementById('resetBanner');
+      document.getElementById('resetMsg').innerHTML =
+        `✅ 已为 <strong>${s.name}</strong> 1秒生成新临时口令：<span class="code-badge">${tempCode}</span> （旧密文已即时作废，密码加密存储照样秒级救急，比查明文表更省事！）`;
+      banner.classList.remove('hidden');
+      showToast(`🔑 已重置 ${s.name} 的临时口令：${tempCode}`);
+    }
+
+    function copyResult() { copyToClip(document.getElementById('outputText').textContent, '📋 文案已复制，可直接去发布！'); }
+    function copyResetCode() { copyToClip(lastResetText, '📋 临时口令已复制，可直接粘贴发给员工微信！'); }
+    function copyToClip(txt, msg) {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      showToast(msg);
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    renderPreviewOnly();
+    renderAdminTable();
+  </script>
+</body>
+</html>

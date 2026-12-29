@@ -37,8 +37,9 @@ Novice users rarely state their root problem (`X`); they prescribe a clumsy solu
      - **复杂度与风险**: Extra delay, UX fragmentation, or regression risk introduced.
      - **联合创始人建议**: `(推荐) 先冻结在 V2 愿望池，保住当前版本立即可用` vs `立即中断主线强行改版`.
   3. If the user explicitly insists after seeing the bill:
-     - Log `ultrasd.mjs decision --type L2_BLAST_RADIUS` with full risk note (**Disagree & Commit**).
-     - Unfreeze and update `.ultrasd/contracts/*` *before* touching code so downstream roles never code off stale specs.
+     - **Barrier Synchronization Rule (v1.0)**: NEVER edit `.ultrasd/contracts/*` while concurrent coding subagents are `in_progress` (prevents split-brain contract reads). Wait for active tasks to drain (or cancel cleanly) first.
+     - Log `ultrasd.mjs decision --type L2_BLAST_RADIUS` with full residual risk memo (**Disagree & Commit**).
+     - Update `.ultrasd/contracts/*` and run `ultrasd.mjs amend-contract --reason "..."` to bump `contractRevision` before dispatching synchronized delta tasks.
 
 ### Tier 3: Hard Engineering, Security & Legal Compliance Redline Veto
 - **Trigger**: User asks for self-destructive or legally hazardous shortcuts out of impatience or lack of domain knowledge, such as:

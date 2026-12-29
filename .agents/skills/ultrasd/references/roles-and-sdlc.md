@@ -25,7 +25,7 @@ UltraSD dynamically composes up to **10 specialized roles**. Do not spawn roles 
 
 Users with limited technical background will almost never ask for these, yet `architect-security` and `qa-engineer` **must enforce them automatically**:
 
-1. **Secret & Credential Hygiene**: Zero hardcoded secrets in client assets or git-tracked code; load via environment variables with safe `.env.example` templates.
+1. **Secret & Credential Hygiene**: Zero hardcoded secrets in client assets or git-tracked code; `.gitignore` must ignore `.env` and `*.db` (auto-seeded by `ultrasd.mjs init` and checked by `security-scan`); load `.env` automatically on startup (e.g., Node 22+ `if (fs.existsSync('.env')) process.loadEnvFile?.('.env')`) with safe `.env.example` templates.
 2. **Auth & Input Safety**: Parameterized SQL queries (zero injection), XSS-safe DOM rendering, password hashing (`scrypt`/`bcrypt`), and payload size/type validation.
 3. **Cost & Abuse Protection**: Rate limiting or quota caps on expensive/external endpoints; graceful timeout & fallback handling.
 4. **Data Durability & Error Recovery**: Atomic writes or transactional SQLite/DB operations, user-friendly error messages (no raw stack traces in UI), and easy export/backup support.
@@ -44,7 +44,7 @@ Enforced mechanically via `node <SKILL_DIR>/scripts/ultrasd.mjs phase --set <PHA
    - *DoR*: Discovery & Prototype confirmed (or `STANDARD` scope aligned).
    - *DoD*: `.ultrasd/contracts/PRD.md` and `.ultrasd/contracts/ARCHITECTURE.md` complete with zero unresolved `{{...}}` placeholders, obeying **Single-Authority Contract Separation**:
      - `PRD.md` states qualitative user stories & plain-language acceptance criteria (never duplicate magic thresholds/formulas that can drift from architecture).
-     - `ARCHITECTURE.md` is the sole authority for canonical constants, REST/RPC payloads (**every `METHOD /api/...` mentioned in prose must be listed in the Endpoints table** — enforced by v0.3 contract lint), **mutation idempotency & empty-body rules**, LAN non-HTTPS browser fallbacks (e.g. `crypto.randomUUID` fallback), and NFR security checks.
+     - `ARCHITECTURE.md` (at the active `contractRevision`) is the sole authority over `.ultrasd/prototype/*` mock identifiers (prototypes validate UX/layout only) and defines canonical constants, REST/RPC payloads (**every `METHOD /api/...` mentioned in prose must be listed in the Endpoints table**), **mutation idempotency & empty-body rules**, LAN non-HTTPS browser fallbacks, and NFR security checks.
 4. **`DELIVERY`**
    - *DoR*: `CONTRACT_FROZEN` reached; WBS tasks created with non-overlapping `--paths` ownership.
    - *DoD*: All coding tasks (`be-dev`, `fe-dev`, `architect-security`) marked `done`; server/app boots cleanly (`devops-release` may complete concurrently during `QA`).

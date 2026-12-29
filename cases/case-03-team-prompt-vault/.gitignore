@@ -1,0 +1,9 @@
+# UltraSD Auto-Injected Security & Secret Hygiene
+node_modules/
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+.ultrasd/worktrees/
