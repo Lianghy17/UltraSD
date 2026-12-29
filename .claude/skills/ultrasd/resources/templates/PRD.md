@@ -4,6 +4,8 @@
 - **Status**: DRAFT | FROZEN
 - **Complexity Tier**: {{TIER}}
 
+> **Single-Authority Rule (v0.2)**: Define qualitative user journeys and plain-language acceptance criteria here. Put all exact numeric constants, formulas, HTTP status codes, and JSON field schemas exclusively in `ARCHITECTURE.md` to prevent dual-document drift.
+
 ## 1. Real Problem & Target Persona (XY Root Goal)
 - **Target User**:
 - **Core Pain Point (X)**:

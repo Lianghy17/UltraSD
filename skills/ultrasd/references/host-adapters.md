@@ -51,3 +51,10 @@ Project Root: <PROJECT_DIR>
 
 ### D. Single-Agent Fallback Mode
 - If running inside a restricted environment without subagent tools, execute roles sequentially by explicitly adopting each role's checklist, enforcing `ultrasd.mjs phase` gates between checkpoints, and persisting all intermediate `.ultrasd/` artifacts to disk.
+
+---
+
+## 3. Cross-OS Shell & Verification Portability Rules (RSI Hardened)
+
+- **Windows PowerShell ExecutionPolicy Safety**: On Windows PowerShell 5.1, calling `npm test` may invoke `npm.ps1` and fail under restricted execution policy. Always prefer direct runtime invocation (`node --test tests/*.test.mjs`, `node scripts/smoke.mjs`) or `npm.cmd test`.
+- **PowerShell Command Chaining**: Never assume bash `&&` works in Windows PowerShell 5.1; use `; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }` or multi-line statements.

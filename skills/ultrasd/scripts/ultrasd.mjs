@@ -1,7 +1,13 @@
 #!/usr/bin/env node
 /**
- * UltraSD Deterministic State, Gate & PMO Cockpit Engine (v0.1.0)
+ * UltraSD Deterministic State, Gate & PMO Cockpit Engine (v0.2.0)
  * Zero-dependency Node.js CLI (>=18) for cross-platform Agent Skills.
+ *
+ * v0.2.0 RSI Upgrades (from Case 1):
+ * - Contract Lint Gate: blocks CONTRACT_FROZEN on leftover {{...}} placeholders or missing Idempotency/NFR sections.
+ * - Parallel DevOps QA Fix: allows entering QA once coding tasks (be-dev/fe-dev/architect-security) are done while devops-release finishes concurrently.
+ * - First-class `blast-radius` command: computes impacted completed tasks & contracts for Tier-2 Scope Creep warnings.
+ * - First-class `rework` command: routes partial detail acceptance feedback from ACCEPTANCE -> targeted DELIVERY -> delta QA.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +28,7 @@ const VALID_PHASES = [
 ];
 
 const VALID_TIERS = ['NANO', 'MINOR', 'STANDARD', 'GREENFIELD'];
+const CODING_ROLES = new Set(['be-dev', 'fe-dev', 'architect-security', 'ux-prototyper']);
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -102,11 +109,12 @@ function cmdInit(args) {
   }
 
   const state = {
-    version: '0.1.0',
+    version: '0.2.0',
     projectName: name,
     tier,
     phase: tier === 'NANO' || tier === 'MINOR' ? 'DELIVERY' : 'DISCOVERY',
     prototypeApproved: false,
+    reworkCount: 0,
     tasks: [],
     decisions: [],
     backlogCount: 0,
@@ -133,17 +141,16 @@ function cmdInit(args) {
   }
 
   renderDashboard(projectDir, state);
-  console.log(JSON.stringify({ ok: true, initialized: udir, phase: state.phase, tier }, null, 2));
+  console.log(JSON.stringify({ ok: true, initialized: udir, phase: state.phase, tier, version: state.version }, null, 2));
 }
 
 function cmdTriage(args) {
   const req = String(args.request || '').trim();
   if (!req) throw new Error('Missing --request "<text>"');
 
-  const lower = req.toLowerCase();
   const redlinePatterns = [
-    /明文.*密码|plaintext.*password|密码.*不用加密/i,
-    /api\s*key.*(前端|网页|html|js)|hardcode.*(key|secret|token)/i,
+    /明文.*密码|plaintext.*password|密码.*不用加密|密码.*直接存/i,
+    /api\s*key.*(前端|网页|html|js)|hardcode.*(key|secret|token)|密钥.*写死.*前端/i,
     /跳过测试|别测试|报错.*直接上线|skip.*test.*deploy/i,
     /删掉.*备份|不要鉴权|去掉权限/i
   ];
@@ -201,6 +208,22 @@ function cmdTriage(args) {
   );
 }
 
+function lintContracts(udir) {
+  const prd = fs.readFileSync(path.join(udir, 'contracts', 'PRD.md'), 'utf8');
+  const arch = fs.readFileSync(path.join(udir, 'contracts', 'ARCHITECTURE.md'), 'utf8');
+  if (prd.length < 150 || arch.length < 200) {
+    throw new Error('Gate blocked -> PRD.md and ARCHITECTURE.md must be substantively populated before freezing.');
+  }
+  if (/\{\{[A-Z_]+\}\}/.test(prd) || /\{\{[A-Z_]+\}\}/.test(arch)) {
+    throw new Error('Gate blocked -> Unresolved {{...}} template placeholders remain in PRD.md or ARCHITECTURE.md.');
+  }
+  if (!/idempoten|幂等|重复提交|empty.?body/i.test(arch)) {
+    throw new Error(
+      'Gate blocked (v0.2 Contract Lint) -> ARCHITECTURE.md must explicitly specify Mutation Idempotency / duplicate-action rules.'
+    );
+  }
+}
+
 function cmdPhase(args) {
   const projectDir = path.resolve(args.project || process.cwd());
   const target = args.set;
@@ -232,29 +255,26 @@ function cmdPhase(args) {
       }
       state.prototypeApproved = true;
     }
-    const prd = fs.readFileSync(path.join(udir, 'contracts', 'PRD.md'), 'utf8');
-    const arch = fs.readFileSync(path.join(udir, 'contracts', 'ARCHITECTURE.md'), 'utf8');
-    if (prd.length < 150 || arch.length < 200) {
-      throw new Error('Gate blocked -> PRD.md and ARCHITECTURE.md must be substantively populated before freezing.');
-    }
+    lintContracts(udir);
   }
 
   if (target === 'DELIVERY') {
     if (
       (state.tier === 'GREENFIELD' || state.tier === 'STANDARD') &&
-      state.phase !== 'CONTRACT_FROZEN' &&
-      state.phase !== 'DELIVERY' &&
-      state.phase !== 'ACCEPTANCE'
+      !['CONTRACT_FROZEN', 'DELIVERY', 'ACCEPTANCE', 'QA'].includes(state.phase)
     ) {
       throw new Error(`Gate blocked -> Cannot enter DELIVERY from ${state.phase}; freeze contracts first.`);
     }
   }
 
   if (target === 'QA') {
-    const unfinished = state.tasks.filter((t) => t.role !== 'qa-engineer' && t.status !== 'done');
-    if (unfinished.length > 0 && !args.force) {
+    // v0.2 fix: Only coding/rework tasks block entering QA; devops-release can run concurrently alongside QA!
+    const unfinishedCoding = state.tasks.filter(
+      (t) => CODING_ROLES.has(t.role) && t.status !== 'done'
+    );
+    if (unfinishedCoding.length > 0 && !args.force) {
       throw new Error(
-        `Gate blocked -> Cannot enter QA while tasks incomplete: ${unfinished.map((t) => t.id).join(', ')}`
+        `Gate blocked -> Cannot enter QA while coding tasks incomplete: ${unfinishedCoding.map((t) => t.id).join(', ')}`
       );
     }
   }
@@ -264,12 +284,86 @@ function cmdPhase(args) {
     if (state.tier !== 'NANO' && !fs.existsSync(qaReport)) {
       throw new Error('Gate blocked -> ACCEPTANCE requires .ultrasd/reviews/QA_REPORT.md recording automated test PASS.');
     }
+    const pendingRework = state.tasks.filter((t) => t.status === 'rework' || (CODING_ROLES.has(t.role) && t.status !== 'done'));
+    if (pendingRework.length > 0) {
+      throw new Error(`Gate blocked -> Unfinished rework/coding tasks remain: ${pendingRework.map((t) => t.id).join(', ')}`);
+    }
   }
 
   state.phase = target;
   saveState(projectDir, state);
   renderDashboard(projectDir, state);
   console.log(JSON.stringify({ ok: true, phase: state.phase }, null, 2));
+}
+
+function cmdBlastRadius(args) {
+  const projectDir = path.resolve(args.project || process.cwd());
+  const state = loadState(projectDir);
+  const targetPaths = args.paths
+    ? args.paths.split(',').map((s) => s.trim()).filter(Boolean)
+    : [];
+  const summary = args.summary || 'Mid-sprint scope/contract change';
+
+  const impactedTasks = state.tasks.filter((t) => {
+    if (targetPaths.length === 0) return t.status === 'done' || t.status === 'in_progress';
+    return (t.paths || []).some((tp) => targetPaths.some((ap) => pathsOverlap(tp, ap)));
+  });
+
+  const completedCount = state.tasks.filter((t) => t.status === 'done').length;
+  const severity =
+    ['CONTRACT_FROZEN', 'DELIVERY', 'QA', 'ACCEPTANCE'].includes(state.phase) && impactedTasks.length >= 2
+      ? 'HIGH'
+      : 'MODERATE';
+
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        phase: state.phase,
+        changeSummary: summary,
+        severity,
+        contractsFrozen: ['CONTRACT_FROZEN', 'DELIVERY', 'QA', 'ACCEPTANCE'].includes(state.phase),
+        impactedTaskIds: impactedTasks.map((t) => t.id),
+        impactedRoles: [...new Set(impactedTasks.map((t) => t.role))],
+        completedTasksAtRisk: impactedTasks.filter((t) => t.status === 'done').length,
+        totalCompletedTasks: completedCount,
+        recommendation:
+          'Present Blast Radius Bill to user; recommend parking in V2 BACKLOG. If user still insists, log L2_BLAST_RADIUS (Disagree & Commit) and update contracts first.'
+      },
+      null,
+      2
+    )
+  );
+}
+
+function cmdRework(args) {
+  const projectDir = path.resolve(args.project || process.cwd());
+  const state = loadState(projectDir);
+  const title = args.title;
+  const role = args.role || 'fe-dev';
+  if (!title) throw new Error('Missing --title "<detail rework description>"');
+
+  const ownedPaths = args.paths
+    ? args.paths.split(',').map((s) => s.trim()).filter(Boolean)
+    : [];
+
+  state.reworkCount = (state.reworkCount || 0) + 1;
+  const id = args.id || `RW-${String(state.reworkCount).padStart(2, '0')}`;
+  const task = {
+    id,
+    title: `[细节返工] ${title}`,
+    role,
+    paths: ownedPaths,
+    deps: [],
+    status: 'rework',
+    notes: 'Triggered from HITL partial detail acceptance',
+    updatedAt: nowIso()
+  };
+  state.tasks.push(task);
+  state.phase = 'DELIVERY';
+  saveState(projectDir, state);
+  renderDashboard(projectDir, state);
+  console.log(JSON.stringify({ ok: true, phase: state.phase, reworkTask: task }, null, 2));
 }
 
 function cmdTask(args) {
@@ -286,7 +380,6 @@ function cmdTask(args) {
       ? args.deps.split(',').map((s) => s.trim()).filter(Boolean)
       : [];
 
-    // Check active parallel write conflict
     for (const existing of state.tasks) {
       if (existing.status === 'done' || existing.role === role) continue;
       for (const p1 of ownedPaths) {
@@ -393,14 +486,14 @@ function renderDashboard(projectDir, state) {
     state.decisions.length === 0
       ? '- 暂无重大分歧或拦截记录'
       : state.decisions
-          .slice(-5)
+          .slice(-6)
           .map((d) => `- **[${d.type}]** ${d.summary} → *${d.outcome}*`)
           .join('\n');
 
   const md = `# 📊 项目全局态势看盘 (PMO Cockpit) — ${state.projectName}
 
-- **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`
-- **研发完成度**: **${pct}%** (${done}/${total} 任务已完成)  |  **V2 愿望池储备**: ${state.backlogCount || 0} 项
+- **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`  |  **引擎版本**: \`v${state.version || '0.2.0'}\`
+- **研发完成度**: **${pct}%** (${done}/${total} 任务已完成，局部返工 ${state.reworkCount || 0} 次)  |  **V2 愿望池储备**: ${state.backlogCount || 0} 项
 - **原型前置确认**: ${state.prototypeApproved ? '✅ 已确认' : '⏳ 待确认/按等级豁免'}
 - **最后更新时间**: ${state.updatedAt}
 
@@ -454,6 +547,10 @@ function main() {
         return cmdTriage(args);
       case 'phase':
         return cmdPhase(args);
+      case 'blast-radius':
+        return cmdBlastRadius(args);
+      case 'rework':
+        return cmdRework(args);
       case 'task':
         return cmdTask(args);
       case 'decision':
@@ -471,7 +568,7 @@ function main() {
         return cmdStatus(args);
       default:
         console.error(
-          'Usage: node ultrasd.mjs <init|triage|phase|task|decision|backlog|dashboard|status> [--project <dir>] ...'
+          'Usage: node ultrasd.mjs <init|triage|phase|blast-radius|rework|task|decision|backlog|dashboard|status> [--project <dir>] ...'
         );
         process.exit(1);
     }

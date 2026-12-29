@@ -42,15 +42,17 @@ Enforced mechanically via `node <SKILL_DIR>/scripts/ultrasd.mjs phase --set <PHA
    - *DoD*: `.ultrasd/prototype/index.html` (or prototype spec) generated and confirmed by user.
 3. **`CONTRACT_FROZEN`**
    - *DoR*: Discovery & Prototype confirmed (or `STANDARD` scope aligned).
-   - *DoD*: `.ultrasd/contracts/PRD.md` and `.ultrasd/contracts/ARCHITECTURE.md` complete with explicit API endpoints, JSON payloads, and NFR checklist.
+   - *DoD*: `.ultrasd/contracts/PRD.md` and `.ultrasd/contracts/ARCHITECTURE.md` complete with zero unresolved `{{...}}` placeholders, obeying **Single-Authority Contract Separation**:
+     - `PRD.md` states qualitative user stories & plain-language acceptance criteria (never duplicate magic thresholds/formulas that can drift from architecture).
+     - `ARCHITECTURE.md` is the sole authority for canonical constants, REST/RPC payloads, **mutation idempotency & empty-body rules** (preventing repeated toggle/retry reward farming), and NFR security checks.
 4. **`DELIVERY`**
    - *DoR*: `CONTRACT_FROZEN` reached; WBS tasks created with non-overlapping `--paths` ownership.
-   - *DoD*: All coding tasks marked `done`; server/app boots cleanly.
+   - *DoD*: All coding tasks (`be-dev`, `fe-dev`, `architect-security`) marked `done`; server/app boots cleanly (`devops-release` may complete concurrently during `QA`).
 5. **`QA`**
-   - *DoR*: All delivery tasks complete.
-   - *DoD*: Automated test suite passes (`0` failures) and `.ultrasd/reviews/QA_REPORT.md` records PASS.
+   - *DoR*: All coding delivery tasks complete.
+   - *DoD*: Automated test suite passes (`0` failures), including mutation idempotency & security checks, and `.ultrasd/reviews/QA_REPORT.md` records PASS.
 6. **`ACCEPTANCE`**
    - *DoR*: `QA` passed; `DASHBOARD.md` refreshed.
    - *Supports Dual-Granularity HITL*:
      - **Global Milestone Acceptance**: User signs off -> transition to `RELEASED`.
-     - **Partial Detail Rework**: User critiques specific UI copy, layout, or edge rule -> create `MINOR` rework task routed solely to the owning role (`fe-dev` or `be-dev`), re-run `QA`, and re-present concise delta verification.
+     - **Partial Detail Rework**: User critiques specific UI copy, layout, or edge rule -> run `ultrasd.mjs rework --role <fe-dev|be-dev> --title "..." --paths "..."` to reopen `DELIVERY` on that isolated path, execute targeted fix, re-run `QA` regression suite, and re-present concise delta verification.

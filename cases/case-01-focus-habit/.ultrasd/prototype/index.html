@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>暖星专注宠 FocusPet — MVP 交互体验原型</title>
+  <style>
+    :root {
+      --bg-cream: #FFF9F2;
+      --bg-card: #FFFFFF;
+      --bg-soft: #FFF1E0;
+      --bg-sage-soft: #EDF7F1;
+      --bg-sleep-soft: #EEF1FA;
+      --primary: #F27D42;
+      --primary-hover: #DF682C;
+      --primary-light: #FFE4D1;
+      --sage: #3E8E68;
+      --sage-light: #D4EFE1;
+      --amber: #F5A623;
+      --sleep-indigo: #636FA4;
+      --text-main: #3A2E28;
+      --text-secondary: #7A6A60;
+      --text-muted: #A6978E;
+      --border-warm: #F2E3D5;
+      --shadow-card: 0 10px 28px rgba(122, 82, 52, 0.07);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, #FFEAD6 0%, var(--bg-cream) 48%, #FFFDF9 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Top Prototype Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFB86C 0%, #F27D42 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(242, 125, 66, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .proto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF0E3;
+      border: 1px solid #F6D5BA;
+      color: #B85624;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Anti-Overload Rule of 3 Banner */
+    .anti-overload-banner {
+      background: linear-gradient(135deg, #FFF2E2 0%, #FFE7CE 100%);
+      border: 1.5px solid #F7CFA8;
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 6px 18px rgba(242, 125, 66, 0.08);
+    }
+
+    .banner-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .banner-icon {
+      font-size: 1.65rem;
+      line-height: 1.1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .banner-headline {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #8F3D14;
+      margin-bottom: 3px;
+    }
+
+    .banner-desc {
+      font-size: 0.86rem;
+      color: #7D533C;
+    }
+
+    .banner-cap-pill {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #F3C79E;
+      color: #9C4518;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 800px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Pet Card ("团子") */
+    .pet-card {
+      position: relative;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .pet-card.is-sleeping {
+      background: linear-gradient(180deg, #F6F7FC 0%, #FFFFFF 100%);
+      border-color: #D5DCF2;
+    }
+
+    .pet-status-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-soft);
+      color: #B85725;
+      transition: all 0.3s ease;
+    }
+
+    .pet-card.is-sleeping .pet-status-tag {
+      background: var(--bg-sleep-soft);
+      color: var(--sleep-indigo);
+    }
+
+    .pet-card.is-energized .pet-status-tag {
+      background: var(--sage-light);
+      color: var(--sage);
+    }
+
+    .pet-stage {
+      background: radial-gradient(circle at 50% 60%, #FFF3E4 0%, #FFFDF9 75%);
+      border: 1px dashed #F3D9C1;
+      border-radius: 18px;
+      padding: 20px 16px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      transition: all 0.35s ease;
+    }
+
+    .pet-card.is-sleeping .pet-stage {
+      background: radial-gradient(circle at 50% 60%, #ECEFFA 0%, #FAFBFD 75%);
+      border-color: #CFD7EE;
+    }
+
+    .pet-svg-wrap {
+      width: 146px;
+      height: 132px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: petFloat 3.4s ease-in-out infinite;
+    }
+
+    .pet-card.is-sleeping .pet-svg-wrap {
+      animation: petSleepBreath 4.5s ease-in-out infinite;
+    }
+
+    .pet-svg-wrap.celebrate {
+      animation: petBounce 0.65s ease 2;
+    }
+
+    @keyframes petFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes petSleepBreath {
+      0%, 100% { transform: scale(1) translateY(2px); }
+      50% { transform: scale(1.03, 0.97) translateY(4px); }
+    }
+
+    @keyframes petBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-14px) scale(1.06); }
+      70% { transform: translateY(-4px) scale(0.98); }
+    }
+
+    .pet-name-row {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .pet-name-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 6px;
+    }
+
+    .pet-speech {
+      display: inline-block;
+      background: #FFFFFF;
+      border: 1px solid #F0DFC8;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      max-width: 95%;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Mood / Energy Bars */
+    .meters-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .meter-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .meter-track {
+      height: 11px;
+      background: #F4ECE4;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .meter-fill.mood {
+      background: linear-gradient(90deg, #FFAE70 0%, #F27D42 100%);
+    }
+
+    .meter-fill.energy {
+      background: linear-gradient(90deg, #7FD1AE 0%, #3E8E68 100%);
+    }
+
+    /* Gentle Design Highlight Promise */
+    .gentle-promise-box {
+      background: #FFF7EC;
+      border: 1.5px solid #F6D5B0;
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .gentle-promise-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #9A4417;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .gentle-promise-desc {
+      font-size: 0.8rem;
+      color: #7A5A46;
+    }
+
+    .sleep-demo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: #9A481D;
+      border: 1px solid #F3D1B3;
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex: 1;
+      text-align: center;
+    }
+
+    .btn-secondary:hover {
+      background: #FFE5CC;
+    }
+
+    .btn-wake {
+      background: linear-gradient(135deg, #7282C4 0%, #5664A6 100%);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      flex: 1;
+      box-shadow: 0 4px 12px rgba(86, 100, 166, 0.25);
+    }
+
+    .btn-wake:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Right Column Stack */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* 3-Habit Checklist */
+    .habit-progress-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-sage-soft);
+      color: var(--sage);
+    }
+
+    .habit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #F1E5D9;
+      background: #FFFDFB;
+      transition: all 0.2s ease;
+    }
+
+    .habit-item:hover {
+      border-color: #ECCBB0;
+    }
+
+    .habit-item.completed {
+      background: var(--bg-sage-soft);
+      border-color: #BEE5D0;
+    }
+
+    .habit-label {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      flex: 1;
+      user-select: none;
+    }
+
+    .habit-checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #D8BFA9;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .habit-item.completed .habit-checkbox {
+      background: var(--sage);
+      border-color: var(--sage);
+    }
+
+    .habit-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: color 0.2s ease;
+    }
+
+    .habit-item.completed .habit-text {
+      text-decoration: line-through;
+      color: #6E8F7E;
+    }
+
+    .habit-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .habit-reward-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #C9642B;
+      background: #FFF1E5;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .habit-item.completed .habit-reward-tag {
+      color: var(--sage);
+      background: #D8F1E4;
+    }
+
+    .btn-remove-habit {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-remove-habit:hover {
+      color: #C94A38;
+      background: #FDECE9;
+    }
+
+    .habit-add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .habit-input {
+      flex: 1;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1.5px solid #EADACA;
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      background: #FFFEFC;
+      outline: none;
+    }
+
+    .habit-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-add-habit {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 10px 15px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-add-habit:hover {
+      background: var(--primary-hover);
+    }
+
+    .habit-guard-hint {
+      margin-top: 9px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      min-height: 20px;
+    }
+
+    .habit-guard-hint.warn {
+      color: #B84F1C;
+      font-weight: 700;
+    }
+
+    /* 25-Minute Focus Pomodoro Card */
+    .pomo-box {
+      background: linear-gradient(180deg, #FFF8F0 0%, #FFFFFF 100%);
+      border: 1px solid #F3DFCA;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .pomo-focus-target {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .pomo-timer-display {
+      font-size: 3rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      color: var(--text-main);
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .pomo-progress-track {
+      height: 7px;
+      background: #F2E5D8;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      max-width: 280px;
+      margin: 0 auto 14px;
+    }
+
+    .pomo-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FFB570 0%, #F27D42 100%);
+      transition: width 0.3s ease;
+    }
+
+    .pomo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F79454 0%, #EB7134 100%);
+      color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 5px 14px rgba(235, 113, 52, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .btn-preview-complete {
+      background: var(--bg-sage-soft);
+      color: var(--sage);
+      border: 1.5px solid #B7E2CA;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .btn-preview-complete:hover {
+      background: #DCF2E6;
+    }
+
+    .pomo-stats-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      padding-top: 6px;
+    }
+
+    /* Toast Feedback */
+    .toast-banner {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #3A2E28;
+      color: #FFF9F2;
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(58, 46, 40, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 50;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* MVP Scope Note Footer */
+    .mvp-footer {
+      margin-top: 26px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 15px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+    }
+
+    .mvp-footer strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Brand Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🌟</div>
+        <div>
+          <h1 class="brand-title">暖星专注宠 FocusPet</h1>
+          <p class="brand-sub">反焦虑微习惯 &amp; 温柔陪伴番茄钟</p>
+        </div>
+      </div>
+      <span class="proto-badge">✨ 产品体验交互原型（可直接点击试用）</span>
+    </header>
+
+    <!-- Required Core Anti-Overload Banner -->
+    <section class="anti-overload-banner" aria-label="防拖延过载核心理念">
+      <div class="banner-main">
+        <span class="banner-icon" aria-hidden="true">🌱</span>
+        <div>
+          <h2 class="banner-headline">今日只抓最重要的 3 件微习惯（防拖延过载）</h2>
+          <p class="banner-desc">告别动辄 20 项打卡清单的挫败感——每天最多锁定 3 件无压力小事，完成 1 件就能喂饱团子。</p>
+        </div>
+      </div>
+      <span class="banner-cap-pill" id="slotCapBadge">今日习惯槽位：3 / 3 已锁定</span>
+    </section>
+
+    <!-- Main Two-Column Experience -->
+    <main class="main-grid">
+      <!-- Left Column: Companion Pet Card ("团子") -->
+      <section class="card pet-card" id="petCard" aria-label="陪伴宠团子状态卡">
+        <div class="card-header">
+          <h3 class="card-title">🐾 暖星陪伴宠 · 团子</h3>
+          <span class="pet-status-tag" id="petStatusTag">✨ 温暖陪伴中</span>
+        </div>
+
+        <div class="pet-stage">
+          <div class="pet-svg-wrap" id="petSvgWrap">
+            <!-- Cute Inline SVG for "团子" -->
+            <svg width="136" height="124" viewBox="0 0 136 124" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="暖星宠物团子">
+              <!-- Soft ground shadow -->
+              <ellipse cx="68" cy="112" rx="42" ry="7" fill="#EAD7C5" opacity="0.65" />
+              <!-- Little star antenna -->
+              <path d="M68 12L71 19L78 20L73 25L74 32L68 28L62 32L63 25L58 20L65 19L68 12Z" fill="#FFB84D" stroke="#E59428" stroke-width="1.5" />
+              <line x1="68" y1="30" x2="68" y2="39" stroke="#D99B66" stroke-width="3" stroke-linecap="round" />
+              <!-- Ears -->
+              <circle cx="38" cy="48" r="13" fill="#FFE3C2" stroke="#E5B98C" stroke-width="2.5" />
+              <circle cx="98" cy="48" r="13" fill="#FFE3C2" stroke="#E5B98C" stroke-width="2.5" />
+              <!-- Round Mochi Body -->
+              <rect x="24" y="36" width="88" height="72" rx="36" fill="#FFF4E6" stroke="#E5B98C" stroke-width="2.8" />
+              <!-- Tummy patch -->
+              <ellipse cx="68" cy="84" rx="26" ry="17" fill="#FFFDF9" />
+              <!-- Blush Cheeks -->
+              <ellipse cx="43" cy="73" rx="7" ry="4.2" fill="#FFAD99" opacity="0.7" />
+              <ellipse cx="93" cy="73" rx="7" ry="4.2" fill="#FFAD99" opacity="0.7" />
+
+              <!-- Awake Eyes Group -->
+              <g id="eyesAwake">
+                <circle cx="51" cy="64" r="4.5" fill="#4A352A" />
+                <circle cx="49.5" cy="62.5" r="1.5" fill="#FFFFFF" />
+                <circle cx="85" cy="64" r="4.5" fill="#4A352A" />
+                <circle cx="83.5" cy="62.5" r="1.5" fill="#FFFFFF" />
+              </g>
+
+              <!-- Sleeping Eyes Group (Hidden by default) -->
+              <g id="eyesSleep" style="display: none;">
+                <path d="M45 64C47 67 53 67 55 64" stroke="#5D6794" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M81 64C83 67 89 67 91 64" stroke="#5D6794" stroke-width="2.6" stroke-linecap="round" />
+                <text x="98" y="40" fill="#636FA4" font-size="14" font-weight="bold">zZ</text>
+              </g>
+
+              <!-- Mouth -->
+              <path id="petMouth" d="M63 70C65 73.5 71 73.5 73 70" stroke="#4A352A" stroke-width="2.5" stroke-linecap="round" />
+
+              <!-- Cute Paws -->
+              <ellipse cx="47" cy="105" rx="8" ry="5" fill="#FFE3C2" stroke="#E5B98C" stroke-width="2" />
+              <ellipse cx="89" cy="105" rx="8" ry="5" fill="#FFE3C2" stroke="#E5B98C" stroke-width="2" />
+            </svg>
+          </div>
+
+          <div class="pet-name-row">
+            团子 <span class="pet-name-sub" id="petLevelText">Lv.1 暖星幼崽</span>
+          </div>
+          <p class="pet-speech" id="petSpeech">
+            “今天不用追求完美，挑一件最小的事开始，我就陪着你～”
+          </p>
+        </div>
+
+        <!-- Mood & Energy Bars -->
+        <div class="meters-box">
+          <div class="meter-row">
+            <div class="meter-label-line">
+              <span>🧡 心情值（温柔陪伴度）</span>
+              <span id="moodValueText">65 / 100</span>
+            </div>
+            <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" id="moodProgressBar">
+              <div class="meter-fill mood" id="moodFill" style="width: 65%;"></div>
+            </div>
+          </div>
+
+          <div class="meter-row">
+            <div class="meter-label-line">
+              <span>⚡ 暖星能量（微习惯 &amp; 专注喂养）</span>
+              <span id="energyValueText">40 / 100</span>
+            </div>
+            <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" id="energyProgressBar">
+              <div class="meter-fill energy" id="energyFill" style="width: 40%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gentle Anti-Penalty Highlight Callout -->
+        <div class="gentle-promise-box">
+          <div class="gentle-promise-title">
+            🛡️ 断签不会饿死！只会打瞌睡等你唤醒
+          </div>
+          <p class="gentle-promise-desc">
+            拒绝传统打卡软件“扣血清零”的负罪感设计。哪怕忙忘了几天，团子也只会裹着小毯子打瞌睡，点一下即可零惩罚温柔唤醒。
+          </p>
+        </div>
+
+        <div class="sleep-demo-actions">
+          <button type="button" class="btn-secondary" id="btnSimulateSleep">
+            🌙 预览：模拟断签 2 天打瞌睡
+          </button>
+          <button type="button" class="btn-wake" id="btnWakePet" style="display: none;">
+            ☀️ 温柔摸摸唤醒团子（零惩罚恢复）
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: 3 Micro-Habits + 25-Min Pomodoro -->
+      <div class="right-stack">
+        <!-- Interactive 3-Habit Checklist -->
+        <section class="card" aria-label="今日3件微习惯清单">
+          <div class="card-header">
+            <h3 class="card-title">✅ 今日 3 件微习惯</h3>
+            <span class="habit-progress-pill" id="habitProgressText">已完成 1 / 3</span>
+          </div>
+
+          <ul class="habit-list" id="habitList"></ul>
+
+          <form class="habit-add-row" id="habitAddForm">
+            <input
+              type="text"
+              class="habit-input"
+              id="habitInput"
+              maxlength="32"
+              placeholder="输入一件 2 分钟就能启动的微习惯…"
+              aria-label="新增微习惯名称"
+            />
+            <button type="submit" class="btn-add-habit">+ 添加微习惯</button>
+          </form>
+          <p class="habit-guard-hint" id="habitGuardHint">
+            💡 提示：勾选习惯可为团子补充 +15 暖星能量；满 3 件时自动开启防过载保护。
+          </p>
+        </section>
+
+        <!-- Interactive 25-Minute Focus Pomodoro -->
+        <section class="card" aria-label="25分钟无压专注番茄钟">
+          <div class="card-header">
+            <h3 class="card-title">🍅 25 分钟无压专注舱</h3>
+            <span class="pet-status-tag" id="pomoBadge">随时开启</span>
+          </div>
+
+          <div class="pomo-box">
+            <p class="pomo-focus-target" id="pomoTargetText">
+              当前陪伴微行动：只管开始 25 分钟，随时可暂停休息
+            </p>
+            <div class="pomo-timer-display" id="pomoTimerDisplay">25:00</div>
+            <div class="pomo-progress-track" aria-hidden="true">
+              <div class="pomo-progress-fill" id="pomoProgressFill"></div>
+            </div>
+
+            <div class="pomo-controls">
+              <button type="button" class="btn-primary" id="btnTogglePomo">
+                ▶ 开始 25 分钟专注
+              </button>
+              <button type="button" class="btn-secondary" id="btnResetPomo" style="flex: 0 0 auto;">
+                ↺ 重置
+              </button>
+              <button type="button" class="btn-preview-complete" id="btnPreviewCompletePomo">
+                ⚡ 预览：一键完成 25 分钟专注 (+25 能量)
+              </button>
+            </div>
+          </div>
+
+          <div class="pomo-stats-line">
+            <span>🌟 每次完成 25 分钟专注，团子获得 <strong>+25 暖星能量</strong></span>
+            <span id="pomoCountText">今日已专注：0 次（0 分钟）</span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- MVP Product Philosophy Footer for Founder Alignment -->
+    <footer class="mvp-footer">
+      <div><strong>🎯 MVP 核心验证闭环：</strong>每日 3 件微习惯防过载上限 + 25 分钟一键专注番茄钟 + 团子零惩罚治愈养成</div>
+      <div><strong>✂️ V1 主动减法（避坑指南）：</strong>砍掉发币/积分商城、砍掉内卷排行榜、砍掉断签死亡惩罚，专注真实留存</div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const MAX_HABITS = 3;
+      const POMO_TOTAL_SECONDS = 25 * 60;
+
+      const state = {
+        mood: 65,
+        energy: 40,
+        isSleeping: false,
+        focusCompletedCount: 0,
+        pomoRemaining: POMO_TOTAL_SECONDS,
+        pomoRunning: false,
+        pomoIntervalId: null,
+        habits: [
+          { id: 1, title: "喝一杯温水，深呼吸 30 秒开启今天", done: true },
+          { id: 2, title: "打开文档只写前 3 行（不求完美，先动笔）", done: false },
+          { id: 3, title: "睡前放下手机，拉伸肩膀 3 分钟", done: false }
+        ],
+        nextId: 4
+      };
+
+      // DOM Elements
+      const petCard = document.getElementById("petCard");
+      const petSvgWrap = document.getElementById("petSvgWrap");
+      const petStatusTag = document.getElementById("petStatusTag");
+      const petLevelText = document.getElementById("petLevelText");
+      const petSpeech = document.getElementById("petSpeech");
+      const eyesAwake = document.getElementById("eyesAwake");
+      const eyesSleep = document.getElementById("eyesSleep");
+      const petMouth = document.getElementById("petMouth");
+
+      const moodValueText = document.getElementById("moodValueText");
+      const moodFill = document.getElementById("moodFill");
+      const moodProgressBar = document.getElementById("moodProgressBar");
+      const energyValueText = document.getElementById("energyValueText");
+      const energyFill = document.getElementById("energyFill");
+      const energyProgressBar = document.getElementById("energyProgressBar");
+
+      const btnSimulateSleep = document.getElementById("btnSimulateSleep");
+      const btnWakePet = document.getElementById("btnWakePet");
+
+      const slotCapBadge = document.getElementById("slotCapBadge");
+      const habitProgressText = document.getElementById("habitProgressText");
+      const habitList = document.getElementById("habitList");
+      const habitAddForm = document.getElementById("habitAddForm");
+      const habitInput = document.getElementById("habitInput");
+      const habitGuardHint = document.getElementById("habitGuardHint");
+
+      const pomoBadge = document.getElementById("pomoBadge");
+      const pomoTargetText = document.getElementById("pomoTargetText");
+      const pomoTimerDisplay = document.getElementById("pomoTimerDisplay");
+      const pomoProgressFill = document.getElementById("pomoProgressFill");
+      const btnTogglePomo = document.getElementById("btnTogglePomo");
+      const btnResetPomo = document.getElementById("btnResetPomo");
+      const btnPreviewCompletePomo = document.getElementById("btnPreviewCompletePomo");
+      const pomoCountText = document.getElementById("pomoCountText");
+      const toastBanner = document.getElementById("toastBanner");
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBanner.classList.remove("visible");
+        }, 2800);
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function celebratePet() {
+        petSvgWrap.classList.remove("celebrate");
+        void petSvgWrap.offsetWidth;
+        petSvgWrap.classList.add("celebrate");
+      }
+
+      function formatSeconds(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function renderPet() {
+        petCard.classList.toggle("is-sleeping", state.isSleeping);
+        const isEnergized = !state.isSleeping && state.energy >= 80;
+        petCard.classList.toggle("is-energized", isEnergized);
+
+        if (state.isSleeping) {
+          eyesAwake.style.display = "none";
+          eyesSleep.style.display = "block";
+          petMouth.setAttribute("d", "M65 71C66.5 72 69.5 72 71 71");
+          petStatusTag.textContent = "💤 打瞌睡等你唤醒";
+          btnSimulateSleep.style.display = "none";
+          btnWakePet.style.display = "inline-block";
+        } else {
+          eyesAwake.style.display = "block";
+          eyesSleep.style.display = "none";
+          petMouth.setAttribute("d", isEnergized ? "M61 69C64 75 72 75 75 69" : "M63 70C65 73.5 71 73.5 73 70");
+          petStatusTag.textContent = state.pomoRunning
+            ? "🍅 安静陪你专注中"
+            : isEnergized
+            ? "🌟 元气满满超开心"
+            : "✨ 温暖陪伴中";
+          btnSimulateSleep.style.display = "inline-block";
+          btnWakePet.style.display = "none";
+        }
+
+        petLevelText.textContent = state.energy >= 90 ? "Lv.2 闪耀暖星团子" : "Lv.1 暖星幼崽";
+
+        moodValueText.textContent = state.mood + " / 100";
+        moodFill.style.width = state.mood + "%";
+        moodProgressBar.setAttribute("aria-valuenow", String(state.mood));
+
+        energyValueText.textContent = state.energy + " / 100";
+        energyFill.style.width = state.energy + "%";
+        energyProgressBar.setAttribute("aria-valuenow", String(state.energy));
+      }
+
+      function renderHabits() {
+        const total = state.habits.length;
+        const doneCount = state.habits.filter(function (h) { return h.done; }).length;
+
+        slotCapBadge.textContent =
+          "今日习惯槽位：" + total + " / " + MAX_HABITS + (total >= MAX_HABITS ? " 已锁定（防过载）" : " 可添加");
+        habitProgressText.textContent = "已完成 " + doneCount + " / " + total;
+
+        // Clear and render safely using DOM APIs (XSS-safe)
+        while (habitList.firstChild) {
+          habitList.removeChild(habitList.firstChild);
+        }
+
+        state.habits.forEach(function (habit) {
+          const li = document.createElement("li");
+          li.className = "habit-item" + (habit.done ? " completed" : "");
+
+          const label = document.createElement("div");
+          label.className = "habit-label";
+          label.setAttribute("role", "checkbox");
+          label.setAttribute("aria-checked", habit.done ? "true" : "false");
+          label.setAttribute("tabindex", "0");
+
+          const box = document.createElement("span");
+          box.className = "habit-checkbox";
+          box.textContent = habit.done ? "✓" : "";
+
+          const text = document.createElement("span");
+          text.className = "habit-text";
+          text.textContent = habit.title;
+
+          label.appendChild(box);
+          label.appendChild(text);
+
+          function toggleThisHabit() {
+            if (state.isSleeping) {
+              state.isSleeping = false;
+            }
+            habit.done = !habit.done;
+            if (habit.done) {
+              state.energy = clamp(state.energy + 15, 0, 100);
+              state.mood = clamp(state.mood + 10, 0, 100);
+              const allDone = state.habits.length > 0 && state.habits.every(function (h) { return h.done; });
+              petSpeech.textContent = allDone
+                ? "“太棒啦！今天的 3 件微习惯全部搞定，你已经赢过昨天的自己了！”"
+                : "“耶！完成一件小事啦，暖星能量 +15，一点点来最稳了～”";
+              celebratePet();
+              showToast("✨ 微习惯达成！团子获得 +15 暖星能量");
+            } else {
+              state.energy = clamp(state.energy - 15, 0, 100);
+              state.mood = clamp(state.mood - 5, 30, 100);
+              petSpeech.textContent = "“没关系，随时调整节奏，我一直都在～”";
+            }
+            renderAll();
+          }
+
+          label.addEventListener("click", toggleThisHabit);
+          label.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleThisHabit();
+            }
+          });
+
+          const meta = document.createElement("div");
+          meta.className = "habit-meta";
+
+          const rewardTag = document.createElement("span");
+          rewardTag.className = "habit-reward-tag";
+          rewardTag.textContent = habit.done ? "已喂养 +15" : "+15 能量";
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "btn-remove-habit";
+          removeBtn.title = "移除并腾出今日槽位";
+          removeBtn.setAttribute("aria-label", "移除微习惯：" + habit.title);
+          removeBtn.textContent = "✕";
+          removeBtn.addEventListener("click", function () {
+            state.habits = state.habits.filter(function (h) { return h.id !== habit.id; });
+            habitGuardHint.classList.remove("warn");
+            habitGuardHint.textContent = "💡 已腾出 1 个今日微习惯槽位，可换上你当下最想做的小事。";
+            renderAll();
+          });
+
+          meta.appendChild(rewardTag);
+          meta.appendChild(removeBtn);
+
+          li.appendChild(label);
+          li.appendChild(meta);
+          habitList.appendChild(li);
+        });
+
+        // Update focus target suggestion to first undone habit
+        const nextUndone = state.habits.find(function (h) { return !h.done; });
+        pomoTargetText.textContent = nextUndone
+          ? "当前陪伴微行动：「" + nextUndone.title + "」"
+          : "今日 3 件微习惯已圆满！享受一段自由无压的专注时光吧";
+      }
+
+      function renderPomo() {
+        pomoTimerDisplay.textContent = formatSeconds(state.pomoRemaining);
+        const elapsed = POMO_TOTAL_SECONDS - state.pomoRemaining;
+        const pct = Math.min(100, Math.round((elapsed / POMO_TOTAL_SECONDS) * 100));
+        pomoProgressFill.style.width = pct + "%";
+
+        if (state.pomoRunning) {
+          btnTogglePomo.textContent = "⏸ 暂停休息一下";
+          pomoBadge.textContent = "专注进行中";
+        } else if (state.pomoRemaining < POMO_TOTAL_SECONDS && state.pomoRemaining > 0) {
+          btnTogglePomo.textContent = "▶ 继续专注";
+          pomoBadge.textContent = "已暂停";
+        } else {
+          btnTogglePomo.textContent = "▶ 开始 25 分钟专注";
+          pomoBadge.textContent = "随时开启";
+        }
+
+        pomoCountText.textContent =
+          "今日已专注：" + state.focusCompletedCount + " 次（" + state.focusCompletedCount * 25 + " 分钟）";
+      }
+
+      function renderAll() {
+        renderPet();
+        renderHabits();
+        renderPomo();
+      }
+
+      // Add Habit Form (Enforces Rule of 3 Anti-Overload Cap)
+      habitAddForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const raw = habitInput.value.trim();
+
+        if (state.habits.length >= MAX_HABITS) {
+          habitGuardHint.classList.add("warn");
+          habitGuardHint.textContent =
+            "🛡️ 防拖延过载保护已触发：今日最多只抓 3 件微习惯！先把眼前的小事做完，或点 ✕ 替换一项吧。";
+          petSpeech.textContent = "“贪多容易有压力哦～今天只做好这 3 件小事就已经超级棒啦！”";
+          showToast("🌱 防过载保护：每日上限 3 件微习惯，避免清单焦虑");
+          return;
+        }
+
+        if (!raw) {
+          habitInput.focus();
+          showToast("请输入一件微习惯，例如：看 2 页书");
+          return;
+        }
+
+        state.habits.push({
+          id: state.nextId++,
+          title: raw,
+          done: false
+        });
+        habitInput.value = "";
+        habitGuardHint.classList.remove("warn");
+        habitGuardHint.textContent = "✨ 已加入今日微习惯槽位（" + state.habits.length + " / 3）。";
+        renderAll();
+      });
+
+      // Simulate Missing Streak -> Gentle Sleep (Never Dies!)
+      btnSimulateSleep.addEventListener("click", function () {
+        if (state.pomoRunning) {
+          clearInterval(state.pomoIntervalId);
+          state.pomoRunning = false;
+        }
+        state.isSleeping = true;
+        state.mood = 50;
+        petSpeech.textContent = "“呼噜…呼噜…（团子盖着小毯子打瞌睡中，没有扣血也没有挨饿，拍拍我就能醒来～）”";
+        showToast("🌙 已模拟断签 2 天：团子不会饿死，只是安静打瞌睡等你回来");
+        renderAll();
+      });
+
+      // One-Click Gentle Revival Shield
+      btnWakePet.addEventListener("click", function () {
+        state.isSleeping = false;
+        state.mood = clamp(state.mood + 25, 0, 100);
+        petSpeech.textContent = "“揉揉眼睛～欢迎回来呀！过去断签没关系，今天愿意点开就已经很勇敢啦！”";
+        celebratePet();
+        showToast("☀️ 已温柔唤醒团子！零惩罚恢复陪伴，心情值 +25");
+        renderAll();
+      });
+
+      // Complete 25-Minute Focus Session Handler
+      function completeFocusSession(isPreview) {
+        if (state.pomoIntervalId) {
+          clearInterval(state.pomoIntervalId);
+          state.pomoIntervalId = null;
+        }
+        state.pomoRunning = false;
+        state.pomoRemaining = POMO_TOTAL_SECONDS;
+        state.isSleeping = false;
+        state.focusCompletedCount += 1;
+        state.energy = clamp(state.energy + 25, 0, 100);
+        state.mood = clamp(state.mood + 15, 0, 100);
+
+        pomoProgressFill.style.width = "100%";
+        petSpeech.textContent =
+          "“哇！专注了整整 25 分钟！暖星能量 +25，快站起来喝口水歇一歇吧～”";
+        celebratePet();
+        showToast(
+          isPreview
+            ? "🎉 预览完成 25 分钟专注！团子获得 +25 暖星能量 & +15 心情值"
+            : "🎉 25 分钟专注达成！团子获得 +25 暖星能量"
+        );
+        renderAll();
+      }
+
+      // Start / Pause Pomodoro
+      btnTogglePomo.addEventListener("click", function () {
+        if (state.isSleeping) {
+          state.isSleeping = false;
+        }
+
+        if (state.pomoRunning) {
+          clearInterval(state.pomoIntervalId);
+          state.pomoIntervalId = null;
+          state.pomoRunning = false;
+          petSpeech.textContent = "“先暂停喘口气也没关系，准备好我们再继续～”";
+          renderAll();
+          return;
+        }
+
+        state.pomoRunning = true;
+        petSpeech.textContent = "“嘘～团子正安安静静陪你专注 25 分钟，不用着急，慢慢来。”";
+        renderAll();
+
+        state.pomoIntervalId = setInterval(function () {
+          if (state.pomoRemaining > 1) {
+            state.pomoRemaining -= 1;
+            renderPomo();
+          } else {
+            completeFocusSession(false);
+          }
+        }, 1000);
+      });
+
+      // Reset Pomodoro
+      btnResetPomo.addEventListener("click", function () {
+        if (state.pomoIntervalId) {
+          clearInterval(state.pomoIntervalId);
+          state.pomoIntervalId = null;
+        }
+        state.pomoRunning = false;
+        state.pomoRemaining = POMO_TOTAL_SECONDS;
+        renderAll();
+        showToast("↺ 番茄钟已重置为 25:00");
+      });
+
+      // 1-Click Complete 25-Min Preview Button (For Immediate Founder Walkthrough)
+      btnPreviewCompletePomo.addEventListener("click", function () {
+        completeFocusSession(true);
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

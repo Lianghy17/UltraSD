@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>暖星专注宠 FocusPet — 反焦虑微习惯与温柔陪伴专注舱</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header: Brand, Cumulative Lit Days, Export Backup, Daily Warm Quote -->
+    <header class="site-header">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">🌟</div>
+          <div>
+            <h1 class="brand-title">暖星专注宠 FocusPet</h1>
+            <p class="brand-sub">反焦虑微习惯 · 零惩罚温柔陪伴番茄钟</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="lit-days-badge" id="litDaysBadge" title="只要完成任意微习惯或专注即可点亮一天，断签永远不会清零">
+            <span class="lit-star" aria-hidden="true">🌟</span>
+            <span>累计点亮 <strong id="cumulativeLitDaysText">0</strong> 天</span>
+            <span class="lit-never-reset">· 断签永不归零</span>
+          </div>
+
+          <button type="button" class="btn-export" id="btnExportBackup">
+            📦 导出数据备份
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Warm Cheer Quote -->
+      <div class="daily-quote-card" aria-label="每日暖心打气语">
+        <div class="quote-meta">
+          <span class="quote-tag">💌 每日暖心打气语</span>
+          <span class="quote-date" id="todayDateBadge">--</span>
+        </div>
+        <p class="quote-content" id="dailyQuoteText">正在为你点亮今日暖心星语…</p>
+      </div>
+
+      <!-- Anti-Overwhelm Rule-of-3 Strip -->
+      <div class="rule-strip" aria-label="防拖延过载三件微习惯原则">
+        <div class="rule-strip-text">
+          <span class="rule-icon" aria-hidden="true">🌱</span>
+          <span><strong>防过载三件套原则：</strong>每天最多锁定 3 件无压力小事，做完 1 件就能喂饱团子。</span>
+        </div>
+        <span class="slot-pill" id="headerSlotPill">习惯槽位：0 / 3</span>
+      </div>
+    </header>
+
+    <!-- Non-blocking Network / API Error Notice -->
+    <div class="global-alert" id="globalAlert" role="alert" hidden>
+      <span id="globalAlertText">连接本地服务时遇到一点小波动，请稍后重试。</span>
+      <button type="button" class="btn-inline-retry" id="btnRetryState">重新加载</button>
+    </div>
+
+    <!-- Main Responsive 2-Column Workspace -->
+    <main class="main-grid">
+      <!-- Left Column: Companion Pet Card ("团子") -->
+      <section class="card pet-card status-happy" id="petCard" data-pet-status="happy" aria-label="暖星陪伴宠团子状态">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span aria-hidden="true">🐾</span>
+            <span>暖星陪伴宠 · <span id="petNameHeading">团子</span></span>
+          </h2>
+          <span class="pet-status-badge" id="petStatusBadge">🌟 元气开心</span>
+        </div>
+
+        <div class="pet-stage">
+          <div class="pet-svg-wrap" id="petSvgWrap">
+            <svg
+              id="petSvg"
+              width="160"
+              height="146"
+              viewBox="0 0 160 146"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label="陪伴宠团子动画形象"
+            >
+              <!-- Soft Ground Shadow -->
+              <ellipse cx="80" cy="132" rx="48" ry="8" fill="#E8D4C0" opacity="0.65" />
+
+              <!-- Happy Sparkles (Visible in 'happy' state) -->
+              <g id="svgSparkles" class="pet-sparkles">
+                <path class="sparkle-1" d="M24 38L26.2 43.8L32 46L26.2 48.2L24 54L21.8 48.2L16 46L21.8 43.8L24 38Z" fill="#FFB84D" />
+                <path class="sparkle-2" d="M136 34L137.8 38.6L142.4 40.4L137.8 42.2L136 46.8L134.2 42.2L129.6 40.4L134.2 38.6L136 34Z" fill="#FF9A62" />
+                <circle class="sparkle-3" cx="30" cy="88" r="3" fill="#FFD07F" />
+                <circle class="sparkle-4" cx="132" cy="84" r="3.2" fill="#95D9B8" />
+              </g>
+
+              <!-- Little Star Antenna -->
+              <g class="pet-antenna">
+                <path
+                  d="M80 12L83.4 19.6L91.6 20.8L85.6 26.5L87 34.6L80 30.6L73 34.6L74.4 26.5L68.4 20.8L76.6 19.6L80 12Z"
+                  fill="#FFC15E"
+                  stroke="#E59428"
+                  stroke-width="1.6"
+                />
+                <line x1="80" y1="33" x2="80" y2="44" stroke="#D99B66" stroke-width="3.2" stroke-linecap="round" />
+              </g>
+
+              <!-- Round Mochi Ears -->
+              <circle cx="46" cy="56" r="14" fill="#FFE3C2" stroke="#E5B98C" stroke-width="2.6" />
+              <circle cx="46" cy="56" r="7" fill="#FFD2B3" opacity="0.65" />
+              <circle cx="114" cy="56" r="14" fill="#FFE3C2" stroke="#E5B98C" stroke-width="2.6" />
+              <circle cx="114" cy="56" r="7" fill="#FFD2B3" opacity="0.65" />
+
+              <!-- Round Mochi Body -->
+              <rect x="30" y="43" width="100" height="82" rx="41" fill="#FFF4E6" stroke="#E5B98C" stroke-width="2.8" />
+
+              <!-- Soft Tummy Patch -->
+              <ellipse cx="80" cy="98" rx="30" ry="20" fill="#FFFDF9" />
+
+              <!-- Rosy Cheeks -->
+              <ellipse id="cheekLeft" cx="51" cy="84" rx="8" ry="4.8" fill="#FFAD99" opacity="0.75" />
+              <ellipse id="cheekRight" cx="109" cy="84" rx="8" ry="4.8" fill="#FFAD99" opacity="0.75" />
+
+              <!-- State 1: Happy Eyes -->
+              <g id="eyesHappy">
+                <circle cx="61" cy="73" r="5.3" fill="#4A352A" />
+                <circle cx="59.2" cy="71.2" r="2" fill="#FFFFFF" />
+                <circle cx="63" cy="75" r="0.9" fill="#FFFFFF" />
+                <circle cx="99" cy="73" r="5.3" fill="#4A352A" />
+                <circle cx="97.2" cy="71.2" r="2" fill="#FFFFFF" />
+                <circle cx="101" cy="75" r="0.9" fill="#FFFFFF" />
+              </g>
+
+              <!-- State 2: Calm Eyes -->
+              <g id="eyesCalm" style="display: none;">
+                <circle cx="61" cy="74" r="4.3" fill="#4A352A" />
+                <circle cx="59.7" cy="72.7" r="1.4" fill="#FFFFFF" />
+                <circle cx="99" cy="74" r="4.3" fill="#4A352A" />
+                <circle cx="97.7" cy="72.7" r="1.4" fill="#FFFFFF" />
+              </g>
+
+              <!-- State 3: Sleeping Eyes + Floating zZz -->
+              <g id="eyesSleeping" style="display: none;">
+                <path d="M54 74C56.8 77.8 63.2 77.8 66 74" stroke="#5D6794" stroke-width="2.8" stroke-linecap="round" />
+                <path d="M94 74C96.8 77.8 103.2 77.8 106 74" stroke="#5D6794" stroke-width="2.8" stroke-linecap="round" />
+                <text class="zzz-1" x="115" y="46" fill="#636FA4" font-size="13" font-weight="800">z</text>
+                <text class="zzz-2" x="125" y="34" fill="#636FA4" font-size="16" font-weight="800">Z</text>
+              </g>
+
+              <!-- Dynamic Mouth -->
+              <path
+                id="petMouth"
+                d="M72 80C75.5 86 84.5 86 88 80"
+                stroke="#4A352A"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+
+              <!-- Cozy Nap Blanket (Visible in 'sleeping' state) -->
+              <g id="svgBlanket" style="display: none;">
+                <path
+                  d="M33 95C48 89 112 89 127 95L125 113C123 121 114 125 80 125C46 125 37 121 35 113L33 95Z"
+                  fill="#DCE3F9"
+                  stroke="#9BA8D9"
+                  stroke-width="2.2"
+                />
+                <circle cx="62" cy="108" r="2.5" fill="#FFFFFF" opacity="0.85" />
+                <circle cx="80" cy="105" r="3" fill="#FFF3B8" opacity="0.95" />
+                <circle cx="98" cy="109" r="2.5" fill="#FFFFFF" opacity="0.85" />
+              </g>
+
+              <!-- Cute Paws -->
+              <ellipse cx="56" cy="123" rx="9" ry="5.5" fill="#FFE3C2" stroke="#E5B98C" stroke-width="2.2" />
+              <ellipse cx="104" cy="123" rx="9" ry="5.5" fill="#FFE3C2" stroke="#E5B98C" stroke-width="2.2" />
+            </svg>
+          </div>
+
+          <div class="pet-identity-row">
+            <span class="pet-name" id="petNameLabel">团子</span>
+            <span class="pet-state-pill" id="petStateDetail">状态：元气满满</span>
+          </div>
+
+          <p class="pet-speech" id="petSpeech">
+            “今天不用追求完美，挑一件最小的事开始，我就陪着你～”
+          </p>
+        </div>
+
+        <!-- Energy & Mood Progress Bars + Total Focus Counter -->
+        <div class="meters-box">
+          <div class="meter-row">
+            <div class="meter-label-line">
+              <span>⚡ 暖星能量（习惯 &amp; 专注喂养）</span>
+              <span id="energyValueText">60 / 100</span>
+            </div>
+            <div
+              class="meter-track"
+              id="energyProgressBar"
+              role="progressbar"
+              aria-label="团子暖星能量"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="60"
+            >
+              <div class="meter-fill energy" id="energyFill" style="width: 60%;"></div>
+            </div>
+          </div>
+
+          <div class="meter-row">
+            <div class="meter-label-line">
+              <span>🧡 温暖心情（零惩罚安心陪伴）</span>
+              <span id="moodValueText">75 / 100</span>
+            </div>
+            <div
+              class="meter-track"
+              id="moodProgressBar"
+              role="progressbar"
+              aria-label="团子温暖心情"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="75"
+            >
+              <div class="meter-fill mood" id="moodFill" style="width: 75%;"></div>
+            </div>
+          </div>
+
+          <div class="focus-total-chip">
+            <span>⏱️ 累计专注陪伴时长</span>
+            <strong><span id="totalFocusMinutesText">0</span> 分钟</strong>
+          </div>
+        </div>
+
+        <!-- Gentle Zero-Penalty Promise & Reassurance Actions -->
+        <div class="gentle-promise-box">
+          <div class="gentle-promise-title">🛡️ 断签不会饿死！只会裹毯子打瞌睡等你回来</div>
+          <p class="gentle-promise-desc">
+            告别传统打卡“扣血清零”的负罪感。就算忙忘了几天，累计点亮天数也绝不归零，点一下就能温柔唤醒团子。
+          </p>
+        </div>
+
+        <div class="pet-actions">
+          <button type="button" class="btn-secondary" id="btnSleepSim">
+            🌙 模拟断签打瞌睡
+          </button>
+          <button type="button" class="btn-wake" id="btnWakePet">
+            ☀️ 温柔摸摸唤醒
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Rule-of-3 Micro-Habits + 25-Min Focus Pomodoro Cabin -->
+      <div class="right-stack">
+        <!-- Rule-of-3 Micro-Habits Card -->
+        <section class="card habit-card" aria-label="今日微习惯清单">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span aria-hidden="true">✅</span>
+              <span>今日 3 件微习惯</span>
+            </h2>
+            <div class="habit-badges">
+              <span class="slot-counter-badge" id="habitSlotCounter">0 / 3</span>
+              <span class="habit-done-badge" id="habitDoneCounter">已完成 0 / 0</span>
+            </div>
+          </div>
+
+          <!-- Friendly Banner for 409 MAX_HABITS_REACHED or Validation -->
+          <div class="habit-limit-banner" id="habitLimitBanner" role="status" aria-live="polite" hidden>
+            <div class="habit-limit-content">
+              <span aria-hidden="true">🌱</span>
+              <span id="habitLimitBannerText"></span>
+            </div>
+            <button type="button" class="btn-dismiss-banner" id="btnDismissBanner" aria-label="关闭提示">✕</button>
+          </div>
+
+          <!-- Dynamic Habit List (Populated strictly via safe DOM APIs) -->
+          <ul class="habit-list" id="habitList" aria-label="微习惯列表"></ul>
+
+          <!-- Add Habit Form -->
+          <form class="habit-add-form" id="habitAddForm" novalidate>
+            <input
+              type="text"
+              class="habit-input"
+              id="habitTitleInput"
+              maxlength="60"
+              autocomplete="off"
+              placeholder="输入一件 2 分钟就能启动的微习惯（1~60 字）…"
+              aria-label="新增微习惯名称"
+            />
+            <button type="submit" class="btn-add-habit" id="btnAddHabit">
+              + 添加微习惯
+            </button>
+          </form>
+
+          <p class="habit-helper-hint" id="habitHelperHint">
+            💡 勾选习惯可喂养团子 +15 能量 &amp; +10 心情；若满 3 件可归档旧习惯腾出槽位。
+          </p>
+        </section>
+
+        <!-- 25-Minute Focus Pomodoro Cabin -->
+        <section class="card pomo-card" aria-label="25分钟无压专注番茄舱">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span aria-hidden="true">🍅</span>
+              <span>25 分钟专注番茄舱</span>
+            </h2>
+            <span class="pomo-status-tag" id="pomoStatusTag">随时开启</span>
+          </div>
+
+          <!-- Duration Presets & Linked Habit Selector -->
+          <div class="pomo-config">
+            <div class="pomo-duration-row">
+              <span class="config-label">⏳ 专注时长：</span>
+              <div class="duration-pills" role="group" aria-label="快捷专注时长">
+                <button type="button" class="duration-pill active" data-minutes="25">25 分钟</button>
+                <button type="button" class="duration-pill" data-minutes="15">15 分钟</button>
+                <button type="button" class="duration-pill" data-minutes="5">5 分钟</button>
+                <button type="button" class="duration-pill" data-minutes="1">1 分钟体验</button>
+              </div>
+              <label class="custom-min-wrap" for="customMinutesInput">
+                <input
+                  type="number"
+                  id="customMinutesInput"
+                  class="custom-min-input"
+                  min="1"
+                  max="180"
+                  value="25"
+                  aria-label="自定义专注分钟数"
+                />
+                <span>分钟</span>
+              </label>
+            </div>
+
+            <div class="pomo-habit-link-row">
+              <label class="config-label" for="focusHabitSelect">🎯 关联微习惯：</label>
+              <select id="focusHabitSelect" class="habit-select">
+                <option value="">不绑定特定习惯（自由无压专注）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Countdown Display & Controls -->
+          <div class="pomo-stage">
+            <p class="pomo-caption" id="pomoCompanionText">
+              当前陪伴：只管开始 25 分钟，中途随时可以暂停喘口气～
+            </p>
+
+            <div class="pomo-timer-display" id="pomoTimerDisplay">25:00</div>
+
+            <div class="pomo-progress-track" aria-hidden="true">
+              <div class="pomo-progress-fill" id="pomoProgressFill"></div>
+            </div>
+
+            <div class="pomo-controls">
+              <button type="button" class="btn-primary" id="btnTogglePomo">
+                ▶ 开始专注
+              </button>
+              <button type="button" class="btn-secondary btn-reset" id="btnResetPomo">
+                ↺ 重置
+              </button>
+              <button type="button" class="btn-complete-now" id="btnCompleteFocusNow">
+                ⚡ 完成本次专注喂养团子
+              </button>
+            </div>
+          </div>
+
+          <div class="pomo-footer-stats">
+            <span>🌟 每次完成专注：团子获得 <strong>+25 能量</strong> &amp; <strong>+15 心情</strong></span>
+            <span>累计专注：<strong id="pomoTotalMinutesText">0</strong> 分钟</span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>🌟 暖星专注宠 FocusPet — 每天最多 3 件小事，允许休息，每一次微小的开始都算数。</span>
+    </footer>
+  </div>
+
+  <!-- Accessible Floating Toast Notification -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "version": "0.1.0",
+  "projectName": "FocusPet-MVP",
+  "tier": "GREENFIELD",
+  "phase": "RELEASED",
+  "prototypeApproved": true,
+  "tasks": [
+    {
+      "id": "T-01",
+      "title": "实现 SQLite 存储、REST API 与安全限流静态服务",
+      "role": "be-dev",
+      "paths": [
+        "server",
+        "package.json"
+      ],
+      "deps": [],
+      "status": "done",
+      "notes": "",
+      "updatedAt": "2026-12-29T05:07:13.431Z"
+    },
+    {
+      "id": "T-02",
+      "title": "实现暖星专注宠响应式前端界面（含累计点亮天数与每日打气语）",
+      "role": "fe-dev",
+      "paths": [
+        "public"
+      ],
+      "deps": [],
+      "status": "done",
+      "notes": "",
+      "updatedAt": "2026-12-29T05:07:13.471Z"
+    },
+    {
+      "id": "T-03",
+      "title": "编写并执行独立 API、防过载规则与安全基线自动化测试",
+      "role": "qa-engineer",
+      "paths": [
+        "tests",
+        ".ultrasd/reviews/QA_REPORT.md"
+      ],
+      "deps": [
+        "T-01",
+        "T-02"
+      ],
+      "status": "done",
+      "notes": "12/12 automated tests passed",
+      "updatedAt": "2026-12-29T05:12:28.709Z"
+    },
+    {
+      "id": "T-04",
+      "title": "配置一键启动脚本、数据导出说明与部署指南",
+      "role": "devops-release",
+      "paths": [
+        "scripts",
+        "DEPLOY.md"
+      ],
+      "deps": [
+        "T-01",
+        "T-02"
+      ],
+      "status": "done",
+      "notes": "smoke.mjs FocusPet READY",
+      "updatedAt": "2026-12-29T05:12:28.760Z"
+    }
+  ],
+  "decisions": [
+    {
+      "time": "2026-12-29T04:58:05.811Z",
+      "type": "L1_REFRAME",
+      "summary": "砍掉区块链发币/实物积分商城/焦虑排行榜与饿死惩罚，并将连续打卡优化为断签不归零的累计点亮天数+每日暖心语",
+      "outcome": "用户阿强认可并拍板方案A"
+    }
+  ],
+  "backlogCount": 2,
+  "createdAt": "2026-12-29T04:52:03.219Z",
+  "updatedAt": "2026-12-29T05:13:06.444Z"
+}
