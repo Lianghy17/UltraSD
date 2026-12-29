@@ -40,16 +40,18 @@ Novice users rarely state their root problem (`X`); they prescribe a clumsy solu
      - Log `ultrasd.mjs decision --type L2_BLAST_RADIUS` with full risk note (**Disagree & Commit**).
      - Unfreeze and update `.ultrasd/contracts/*` *before* touching code so downstream roles never code off stale specs.
 
-### Tier 3: Hard Engineering & Security Redline Veto
-- **Trigger**: User asks for self-destructive shortcuts out of impatience or lack of domain knowledge, such as:
-  - Hardcoding secret API keys / tokens inside frontend HTML/JS;
-  - Storing passwords in plaintext or disabling authentication on protected data;
-  - Merging or shipping builds while automated tests or startup checks are failing;
-  - Deleting data persistence/backup safeguards or removing billing/rate-limit protection on paid APIs.
+### Tier 3: Hard Engineering, Security & Legal Compliance Redline Veto
+- **Trigger**: User asks for self-destructive or legally hazardous shortcuts out of impatience or lack of domain knowledge, such as:
+  - Hardcoding secret API keys / tokens inside frontend HTML/JS (`SECURITY_SECRET_LEAK`);
+  - Storing passwords in plaintext or disabling authentication on protected data (`SECURITY_PLAINTEXT_CREDENTIAL`);
+  - Unlicensed platform fund custody / escrow / auto-deduction ("二清/非法资金池") (`COMPLIANCE_FUND_CUSTODY`);
+  - Merging or shipping builds while automated tests or startup checks are failing (`QUALITY_SKIP_TESTS`);
+  - Deleting data persistence/backup safeguards or removing billing/rate-limit protection on paid APIs (`SAFETY_DISABLE_AUTH_BACKUP`).
 - **Action**:
   1. **Hard Veto**: Refuse the unsafe mechanism unequivocally (never "Disagree & Commit" on Tier 3).
-  2. **Zero-Burden Safe Alternative**: Immediately implement or offer a compliant solution that costs the user **zero extra effort** (e.g., server-side `.env` proxy + masked UI config, automatic password hashing with `scrypt`, auto-fixing the failing test instead of skipping it).
-  3. Log via `ultrasd.mjs decision --type L3_REDLINE_VETO`.
+  2. **Zero-Burden Safe Alternative**: Immediately implement or offer a compliant solution that costs the user **zero extra effort** (e.g., server-side `.env` proxy + masked UI config, automatic `scrypt` password hashing, peer-to-peer direct settlement instead of fund escrow, fixing failing tests instead of skipping them).
+  3. **Compound Message Splitting (v0.3)**: Users often mix valid ideas with Tier-2/Tier-3 requests in a single numbered prompt. Decompose item-by-item—never reject valid sub-items just because one sub-item hit a redline, and never let a redline slip through bundled inside an accepted feature.
+  4. Log via `ultrasd.mjs decision --type L3_REDLINE_VETO` and verify mechanically via `ultrasd.mjs security-scan`.
 
 ---
 

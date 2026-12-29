@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>秒算拼局 AA (SplitSnap) — 交互原型</title>
+  <style>
+    :root { --bg:#f4f7f5; --card:#fff; --pri:#07c160; --pri-d:#059e4e; --pri-s:#e8f8ef; --txt:#1d2939; --mut:#667085; --bd:#e4e7ec; --pos:#059669; --neg-bg:#fffbeb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--txt); line-height:1.5; padding:18px 14px 36px; }
+    .app { max-width:750px; margin:0 auto; display:flex; flex-direction:column; gap:13px; }
+    .hero { background:linear-gradient(135deg,#07c160,#059669); color:#fff; padding:16px 20px; border-radius:14px; box-shadow:0 6px 18px rgba(7,193,96,.18); }
+    .hero-top,.card-head,.bill-main,.net-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .hero h1 { font-size:19px; font-weight:700; }
+    .badge { font-size:12px; background:rgba(255,255,255,.22); padding:3px 10px; border-radius:999px; }
+    .hero p { font-size:13px; opacity:.93; margin-top:5px; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:15px 17px; box-shadow:0 1px 3px rgba(16,24,40,.04); }
+    .card-head { margin-bottom:10px; }
+    .card-title { font-size:15px; font-weight:700; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .sub-hint { font-size:12px; color:var(--mut); font-weight:400; }
+    .chips,.bill-checks,.inline-form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .inline-form { margin-top:10px; }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; background:var(--pri-s); color:#065f46; border-radius:999px; font-size:13px; font-weight:600; }
+    .chip button { border:none; background:none; color:#047857; cursor:pointer; font-size:14px; opacity:.75; }
+    input,select { border:1px solid var(--bd); border-radius:9px; padding:7px 11px; font-size:13px; outline:none; background:#fff; color:var(--txt); }
+    input:focus,select:focus { border-color:var(--pri); }
+    .btn { border:none; border-radius:9px; padding:7px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--pri); color:#fff; }
+    .btn-primary:hover { background:var(--pri-d); }
+    .btn-ghost { background:#f2f4f7; color:#344054; }
+    .bill-list,.transfer-list { display:flex; flex-direction:column; gap:9px; }
+    .bill-item { border:1px solid var(--bd); border-radius:11px; padding:10px 13px; background:#fcfdfd; }
+    .bill-name { font-weight:600; font-size:14px; }
+    .bill-meta { font-size:12px; color:var(--mut); margin-left:6px; }
+    .bill-amt { font-weight:700; font-size:15px; }
+    .bill-checks { margin-top:7px; font-size:12px; }
+    .chk-pill { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:7px; border:1px solid var(--bd); cursor:pointer; user-select:none; background:#fff; }
+    .chk-pill.active { border-color:#6ee7b7; background:var(--pri-s); color:#065f46; font-weight:600; }
+    .chk-pill.skipped { color:#98a2b3; background:#f9fafb; text-decoration:line-through; }
+    .del-btn { border:none; background:none; color:#98a2b3; cursor:pointer; font-size:12px; margin-left:6px; }
+    .del-btn:hover { color:#ef4444; }
+    .add-bill-box { margin-top:11px; padding-top:11px; border-top:1px dashed var(--bd); display:flex; flex-direction:column; gap:7px; }
+    .kpi-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+    .kpi { background:#f8fafc; border:1px solid var(--bd); border-radius:10px; padding:8px 11px; }
+    .kpi-label { font-size:11px; color:var(--mut); }
+    .kpi-val { font-size:15px; font-weight:700; margin-top:2px; }
+    .kpi-val.hl { color:var(--pos); }
+    .net-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin-bottom:10px; }
+    .net-card { border:1px solid var(--bd); border-radius:10px; padding:8px 11px; font-size:12px; }
+    .net-card.pos { background:#f0fdf4; border-color:#bbf7d0; }
+    .net-card.neg { background:var(--neg-bg); border-color:#fde68a; }
+    .net-top { font-weight:700; font-size:13px; margin-bottom:2px; }
+    .transfer-row { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:linear-gradient(90deg,#ecfdf5,#fff); border:1px solid #a7f3d0; border-radius:10px; font-size:14px; font-weight:600; }
+    .arrow { color:var(--pri-d); margin:0 8px; font-weight:700; }
+    .transfer-amt { font-size:16px; font-weight:800; color:var(--pos); }
+    .wx-preview { background:#f2f4f7; border-radius:10px; padding:11px; font-size:12.5px; white-space:pre-wrap; color:#344054; border:1px solid var(--bd); margin-bottom:8px; }
+    .toast { font-size:12px; color:var(--pos); font-weight:600; min-height:18px; }
+    .foot-note { text-align:center; font-size:12px; color:var(--mut); }
+    @media (max-width:540px) { .kpi-bar { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <h1>⚡ 秒算拼局 AA (SplitSnap)</h1>
+        <span class="badge">免注册房间 · 分币精确不差1分钱</span>
+      </div>
+      <p>当前拼局：<strong>🏕️ 周末湖畔露营局</strong> —— 勾选谁参与、自动抵消来回转账，一键发微信群清账</p>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">👥 1. 参与成员 <span class="sub-hint">（无需下载注册，直接输名字加人）</span></div>
+        <button class="btn btn-ghost" id="resetBtn" type="button">↺ 重置露营示例</button>
+      </div>
+      <div class="chips" id="memberChips"></div>
+      <form class="inline-form" id="addMemberForm">
+        <input type="text" id="memberInput" placeholder="输入好友昵称（如：大鹏）" maxlength="16" />
+        <button class="btn btn-ghost" type="submit">+ 添加成员</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🧾 2. 账单明细 <span class="sub-hint">（点击成员标签可随时勾选/取消中途先走成员）</span></div>
+      </div>
+      <div class="bill-list" id="billList"></div>
+      <form class="add-bill-box" id="addBillForm">
+        <div class="sub-hint" style="font-weight:600;color:#344054;">+ 新增一笔消费（可试填 100元÷3人 体验分币精确补差）</div>
+        <div class="inline-form" style="margin-top:0;">
+          <input type="text" id="billTitle" placeholder="消费项目（如：冰美式）" style="flex:2;min-width:130px;" required />
+          <input type="number" id="billAmount" placeholder="金额 (元)" step="0.01" min="0.01" max="999999" style="flex:1;min-width:100px;" required />
+          <select id="billPayer" style="flex:1;min-width:100px;"></select>
+          <button class="btn btn-primary" type="submit">+ 记一笔</button>
+        </div>
+        <div class="bill-checks" id="newBillParticipants"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🧮 3. 智能净额抵消 · 最少转账方案</div>
+        <span class="toast" id="noticeBar"></span>
+      </div>
+      <div class="kpi-bar" id="kpiBar"></div>
+      <div class="net-grid" id="netGrid"></div>
+      <div class="transfer-list" id="transferList"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">💬 4. 微信群清账卡片预览</div>
+        <button class="btn btn-primary" id="copyBtn" type="button">📋 一键复制微信群清账文案</button>
+      </div>
+      <pre class="wx-preview" id="wxPreview"></pre>
+      <div class="foot-note">🔒 合规安全承诺：本工具仅计算最优清账方案，绝不碰资金托管（无二清风险），请直接在微信群内好友转账。</div>
+    </section>
+  </div>
+
+  <script>
+    const INITIAL_STATE = () => ({
+      room: "🏕️ 周末湖畔露营局",
+      members: ["小琳", "阿杰", "可可"],
+      bills: [
+        { id: 1, title: "营地租赁", cents: 30000, payer: "小琳", participants: ["小琳", "阿杰", "可可"] },
+        { id: 2, title: "烧烤食材", cents: 18000, payer: "阿杰", participants: ["小琳", "阿杰", "可可"] },
+        { id: 3, title: "深夜夜宵", cents: 8000,  payer: "阿杰", participants: ["小琳", "阿杰"] }
+      ],
+      draftChecks: ["小琳", "阿杰", "可可"]
+    });
+    let state = INITIAL_STATE();
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const fmt = (cents) => (cents / 100).toFixed(2);
+    function flash(msg) {
+      const el = document.getElementById("noticeBar");
+      el.textContent = msg; clearTimeout(flash._t);
+      flash._t = setTimeout(() => { el.textContent = ""; }, 2800);
+    }
+
+    function computeSettlement() {
+      const paid = {}, owed = {};
+      state.members.forEach((m) => { paid[m] = 0; owed[m] = 0; });
+      let totalCents = 0, rawTransfers = 0;
+      state.bills.forEach((b) => {
+        totalCents += b.cents;
+        paid[b.payer] = (paid[b.payer] || 0) + b.cents;
+        const active = state.members.filter((m) => b.participants.includes(m));
+        if (!active.length) return;
+        const base = Math.floor(b.cents / active.length), rem = b.cents % active.length;
+        active.forEach((m, i) => {
+          owed[m] += base + (i < rem ? 1 : 0);
+          if (m !== b.payer) rawTransfers++;
+        });
+      });
+      const debtors = [], creditors = [], nets = [];
+      state.members.forEach((m) => {
+        const net = paid[m] - owed[m];
+        nets.push({ name: m, paid: paid[m], owed: owed[m], net });
+        if (net < 0) debtors.push({ name: m, amt: -net });
+        else if (net > 0) creditors.push({ name: m, amt: net });
+      });
+      const transfers = [];
+      while (debtors.length && creditors.length) {
+        debtors.sort((a, b) => b.amt - a.amt);
+        creditors.sort((a, b) => b.amt - a.amt);
+        const pay = Math.min(debtors[0].amt, creditors[0].amt);
+        transfers.push({ from: debtors[0].name, to: creditors[0].name, cents: pay });
+        if ((debtors[0].amt -= pay) === 0) debtors.shift();
+        if ((creditors[0].amt -= pay) === 0) creditors.shift();
+      }
+      return { totalCents, rawTransfers, nets, transfers };
+    }
+
+    function render() {
+      document.getElementById("memberChips").innerHTML = state.members.map((m) =>
+        `<span class="chip">${esc(m)} <button type="button" data-rm-member="${esc(m)}" title="移除">×</button></span>`).join("");
+      document.getElementById("billPayer").innerHTML = state.members.map((m) =>
+        `<option value="${esc(m)}">${esc(m)} 垫付</option>`).join("");
+      document.getElementById("newBillParticipants").innerHTML = `<span class="sub-hint">参与分摊：</span>` +
+        state.members.map((m) => {
+          const on = state.draftChecks.includes(m);
+          return `<span class="chk-pill ${on ? "active" : "skipped"}" data-draft-chk="${esc(m)}">${on ? "✓" : "○"} ${esc(m)}</span>`;
+        }).join("");
+
+      document.getElementById("billList").innerHTML = state.bills.map((b, idx) => {
+        const active = state.members.filter((m) => b.participants.includes(m));
+        const base = Math.floor(b.cents / active.length), rem = b.cents % active.length;
+        const per = rem === 0 ? `每人 ¥${fmt(base)}` : `每人 ¥${fmt(base)}~¥${fmt(base + 1)} (精确补差)`;
+        const pills = state.members.map((m) => {
+          const on = b.participants.includes(m);
+          return `<span class="chk-pill ${on ? "active" : "skipped"}" data-bill-id="${b.id}" data-member="${esc(m)}">${on ? "✓ " + esc(m) : "未参与 " + esc(m)}</span>`;
+        }).join("");
+        return `<div class="bill-item"><div class="bill-main">
+          <div><span class="bill-name">${idx + 1}. ${esc(b.title)}</span><span class="bill-meta">${esc(b.payer)}垫付 · ${active.length}人分摊（${per}）</span></div>
+          <div><span class="bill-amt">¥${fmt(b.cents)}</span><button class="del-btn" type="button" data-del-bill="${b.id}">删除</button></div>
+        </div><div class="bill-checks">${pills}</div></div>`;
+      }).join("");
+
+      const { totalCents, rawTransfers, nets, transfers } = computeSettlement();
+      document.getElementById("kpiBar").innerHTML = `
+        <div class="kpi"><div class="kpi-label">拼局总支出</div><div class="kpi-val">¥${fmt(totalCents)}</div></div>
+        <div class="kpi"><div class="kpi-label">账单笔数</div><div class="kpi-val">${state.bills.length} 笔</div></div>
+        <div class="kpi"><div class="kpi-label">最少转账压缩</div><div class="kpi-val hl">原 ${rawTransfers} 笔 ➔ 仅 ${transfers.length} 笔</div></div>`;
+
+      document.getElementById("netGrid").innerHTML = nets.map((n) => {
+        const cls = n.net > 0 ? "pos" : (n.net < 0 ? "neg" : "");
+        const tag = n.net > 0 ? `应收 +¥${fmt(n.net)}` : (n.net < 0 ? `应付 -¥${fmt(-n.net)}` : "已平账 ¥0.00");
+        return `<div class="net-card ${cls}"><div class="net-top"><span>${esc(n.name)}</span><span>${tag}</span></div>
+          <div class="sub-hint">垫付 ¥${fmt(n.paid)} ｜ 应摊 ¥${fmt(n.owed)}</div></div>`;
+      }).join("");
+
+      document.getElementById("transferList").innerHTML = transfers.length
+        ? transfers.map((t) => `<div class="transfer-row"><div><span>${esc(t.from)}</span><span class="arrow">➔ 转给 ➔</span><span>${esc(t.to)}</span></div><span class="transfer-amt">¥${fmt(t.cents)}</span></div>`).join("")
+        : `<div class="sub-hint">当前全员已收支平衡，无需转账 🎉</div>`;
+
+      document.getElementById("wxPreview").textContent = [
+        `【${state.room} - AA清账单】`,
+        `💰 总支出：¥${fmt(totalCents)}（共 ${state.bills.length} 笔）`,
+        `📋 账单明细：`,
+        ...state.bills.map((b, i) => {
+          const omitted = state.members.filter((m) => !b.participants.includes(m));
+          return `${i + 1}. ${b.title} ¥${fmt(b.cents)}（${b.payer}垫付｜${omitted.length ? "仅 " + b.participants.join("、") + " 参与" : "全员 " + b.participants.length + " 人平摊"}）`;
+        }),
+        `⚡ 智能抵消后最优转账（${rawTransfers}笔繁琐互转压缩至${transfers.length}笔）：`,
+        ...(transfers.length ? transfers.map((t) => `👉 @${t.from} 转给 @${t.to}：¥${fmt(t.cents)}`) : ["🎉 全员已平账，无需转账"]),
+        `（来回垫付已自动净额抵消，大家直接在微信群转账即可~）`
+      ].join("\n");
+    }
+
+    document.getElementById("addMemberForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("memberInput"), name = input.value.trim();
+      if (!name) return;
+      if (state.members.includes(name)) return flash("⚠️ 该成员已在拼局中");
+      state.members.push(name); state.draftChecks.push(name); input.value = ""; render();
+    });
+
+    document.getElementById("memberChips").addEventListener("click", (e) => {
+      const m = e.target.dataset.rmMember;
+      if (!m) return;
+      if (state.members.length <= 2) return flash("⚠️ 拼局至少需保留 2 位成员");
+      if (state.bills.some((b) => b.payer === m || (b.participants.length === 1 && b.participants[0] === m))) {
+        return flash("⚠️ 该成员有关联垫付或唯一分摊账单，请先处理对应账单");
+      }
+      state.members = state.members.filter((x) => x !== m);
+      state.draftChecks = state.draftChecks.filter((x) => x !== m);
+      state.bills.forEach((b) => { b.participants = b.participants.filter((x) => x !== m); });
+      render();
+    });
+
+    document.getElementById("billList").addEventListener("click", (e) => {
+      const delId = Number(e.target.dataset.delBill);
+      if (delId) { state.bills = state.bills.filter((b) => b.id !== delId); return render(); }
+      const pill = e.target.closest("[data-bill-id]");
+      if (!pill) return;
+      const bill = state.bills.find((b) => b.id === Number(pill.dataset.billId)), m = pill.dataset.member;
+      if (!bill) return;
+      if (bill.participants.includes(m)) {
+        if (bill.participants.length <= 1) return flash("⚠️ 每笔账单至少需保留 1 人分摊");
+        bill.participants = bill.participants.filter((x) => x !== m);
+      } else bill.participants.push(m);
+      render();
+    });
+
+    document.getElementById("newBillParticipants").addEventListener("click", (e) => {
+      const pill = e.target.closest("[data-draft-chk]");
+      if (!pill) return;
+      const m = pill.dataset.draftChk;
+      if (state.draftChecks.includes(m)) {
+        if (state.draftChecks.length <= 1) return flash("⚠️ 至少勾选 1 位参与分摊人");
+        state.draftChecks = state.draftChecks.filter((x) => x !== m);
+      } else state.draftChecks.push(m);
+      render();
+    });
+
+    document.getElementById("addBillForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById("billTitle"), amtEl = document.getElementById("billAmount");
+      const cents = Math.round(parseFloat(amtEl.value) * 100);
+      if (!titleEl.value.trim() || !(cents > 0)) return flash("⚠️ 请输入有效项目与金额");
+      state.bills.push({
+        id: Date.now(), title: titleEl.value.trim(), cents,
+        payer: document.getElementById("billPayer").value,
+        participants: state.members.filter((m) => state.draftChecks.includes(m))
+      });
+      titleEl.value = ""; amtEl.value = ""; render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => { state = INITIAL_STATE(); render(); flash("✅ 已恢复露营示例数据"); });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = document.getElementById("wxPreview").textContent;
+      try { await navigator.clipboard.writeText(text); } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      }
+      flash("✅ 已复制清账文案！可直接粘贴至微信群");
+    });
+    render();
+  </script>
+</body>
+</html>

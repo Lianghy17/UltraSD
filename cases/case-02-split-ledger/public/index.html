@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>秒算拼局 AA (SplitSnap) — 免注册群收款清账工具</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <h1>⚡ 秒算拼局 AA <span class="brand-sub">SplitSnap</span></h1>
+        <span class="badge">免注册房间 · 分币精确不差1分钱</span>
+      </div>
+      <p class="hero-desc">当前拼局：<strong id="currentEventTitle">加载中...</strong> —— 多人垫付、中途先走一键勾选，自动抵消最少转账</p>
+      <div class="room-bar">
+        <div class="room-switch">
+          <label for="eventSelect" class="sr-only">切换拼局账本</label>
+          <select id="eventSelect" aria-label="切换拼局账本"></select>
+          <button type="button" class="btn btn-hero" id="toggleNewEventBtn">+ 新建拼局</button>
+        </div>
+        <button type="button" class="btn btn-hero-ghost" id="exportBtn">📥 导出账本备份</button>
+      </div>
+      <form class="new-event-form" id="newEventForm" hidden>
+        <input type="text" id="newEventTitle" placeholder="输入新拼局名称（如：周五重庆火锅局）" maxlength="50" autocomplete="off" />
+        <button type="submit" class="btn btn-light">创建拼局</button>
+        <button type="button" class="btn btn-hero-ghost" id="cancelNewEventBtn">取消</button>
+      </form>
+    </header>
+
+    <div id="noticeBar" class="notice-bar" role="status" aria-live="polite" hidden></div>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span>👥 1. 拼局成员与个人收支</span><span class="sub-hint">（免登录，直接输入昵称添加）</span></div>
+        <span class="count-pill" id="memberCountBadge">0 / 30 人</span>
+      </div>
+      <div class="chips" id="memberChips"></div>
+      <form class="inline-form" id="addMemberForm">
+        <input type="text" id="memberNameInput" placeholder="输入好友昵称（如：小琳、阿杰、可可）" maxlength="24" autocomplete="off" />
+        <button type="submit" class="btn btn-ghost">+ 添加成员</button>
+      </form>
+      <div class="net-grid" id="memberSummaryGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span>🧾 2. 记一笔消费 &amp; 账单明细</span><span class="sub-hint">（中途先走未参与？点一下取消勾选即可）</span></div>
+      </div>
+      <form class="expense-form" id="expenseForm">
+        <div class="expense-inputs">
+          <input type="text" id="expenseTitleInput" placeholder="消费项目（如：营地租赁、烧烤食材）" maxlength="60" autocomplete="off" />
+          <input type="text" id="expenseAmountInput" inputmode="decimal" placeholder="金额 (元，如 100.00)" autocomplete="off" />
+          <select id="expensePayerSelect" aria-label="选择垫付成员"></select>
+          <button type="submit" class="btn btn-primary" id="expenseSubmitBtn">+ 记一笔</button>
+        </div>
+        <div class="participants-bar">
+          <div class="participants-head">
+            <span class="sub-hint">参与分摊成员（默认全选）：</span>
+            <button type="button" class="link-btn" id="selectAllParticipantsBtn">全选</button>
+          </div>
+          <div class="bill-checks" id="participantCheckboxes"></div>
+        </div>
+      </form>
+      <div class="bill-list" id="expenseList"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🧮 3. 最少转账清账方案 &amp; 微信群发卡</div>
+      </div>
+      <div class="kpi-bar">
+        <div class="kpi"><div class="kpi-label">总支出</div><div class="kpi-val" id="totalSpendVal">¥0.00</div></div>
+        <div class="kpi"><div class="kpi-label">账单笔数</div><div class="kpi-val" id="expenseCountVal">0 笔</div></div>
+        <div class="kpi"><div class="kpi-label">智能净额抵消</div><div class="kpi-val hl" id="transferCompressVal">0 笔转账</div></div>
+      </div>
+
+      <div class="transfer-list" id="transferList"></div>
+
+      <div class="wx-panel">
+        <div class="wx-toolbar">
+          <div class="tone-tabs" role="tablist" aria-label="微信文案风格切换">
+            <button type="button" role="tab" class="tone-tab active" id="toneTabStandard" data-tone="standard" aria-selected="true">📋 正经清晰对账版</button>
+            <button type="button" role="tab" class="tone-tab" id="toneTabPlayful" data-tone="playful" aria-selected="false">✨ 俏皮免尴尬催款版</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="copyWechatBtn">📋 一键复制微信群文案</button>
+        </div>
+        <pre class="wx-preview" id="wechatCopyPreview"></pre>
+      </div>
+
+      <p class="foot-note">🔒 合规安全承诺：本工具仅计算分币精确清账方案，绝不碰资金托管或代扣（无二清风险），请直接在微信群内转账。</p>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

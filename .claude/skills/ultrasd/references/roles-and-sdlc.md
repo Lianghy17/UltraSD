@@ -44,7 +44,7 @@ Enforced mechanically via `node <SKILL_DIR>/scripts/ultrasd.mjs phase --set <PHA
    - *DoR*: Discovery & Prototype confirmed (or `STANDARD` scope aligned).
    - *DoD*: `.ultrasd/contracts/PRD.md` and `.ultrasd/contracts/ARCHITECTURE.md` complete with zero unresolved `{{...}}` placeholders, obeying **Single-Authority Contract Separation**:
      - `PRD.md` states qualitative user stories & plain-language acceptance criteria (never duplicate magic thresholds/formulas that can drift from architecture).
-     - `ARCHITECTURE.md` is the sole authority for canonical constants, REST/RPC payloads, **mutation idempotency & empty-body rules** (preventing repeated toggle/retry reward farming), and NFR security checks.
+     - `ARCHITECTURE.md` is the sole authority for canonical constants, REST/RPC payloads (**every `METHOD /api/...` mentioned in prose must be listed in the Endpoints table** — enforced by v0.3 contract lint), **mutation idempotency & empty-body rules**, LAN non-HTTPS browser fallbacks (e.g. `crypto.randomUUID` fallback), and NFR security checks.
 4. **`DELIVERY`**
    - *DoR*: `CONTRACT_FROZEN` reached; WBS tasks created with non-overlapping `--paths` ownership.
    - *DoD*: All coding tasks (`be-dev`, `fe-dev`, `architect-security`) marked `done`; server/app boots cleanly (`devops-release` may complete concurrently during `QA`).

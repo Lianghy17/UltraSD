@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * UltraSD Deterministic State, Gate & PMO Cockpit Engine (v0.2.0)
+ * UltraSD Deterministic State, Gate & PMO Cockpit Engine (v0.3.0)
  * Zero-dependency Node.js CLI (>=18) for cross-platform Agent Skills.
  *
- * v0.2.0 RSI Upgrades (from Case 1):
- * - Contract Lint Gate: blocks CONTRACT_FROZEN on leftover {{...}} placeholders or missing Idempotency/NFR sections.
- * - Parallel DevOps QA Fix: allows entering QA once coding tasks (be-dev/fe-dev/architect-security) are done while devops-release finishes concurrently.
- * - First-class `blast-radius` command: computes impacted completed tasks & contracts for Tier-2 Scope Creep warnings.
- * - First-class `rework` command: routes partial detail acceptance feedback from ACCEPTANCE -> targeted DELIVERY -> delta QA.
+ * v0.3.0 RSI Upgrades (from Case 2):
+ * - Categorized Redline Detection (Security + Financial/Legal Compliance "二清" + Quality/Backup) & Compound Multi-Intent Request Decomposition.
+ * - Prose-vs-Table API Route Consistency Lint in `ARCHITECTURE.md` (prevents omitted endpoints between prose and summary table).
+ * - `blast-radius` live `inProgressTasksDisrupted` tracking for active concurrent subagents.
+ * - Stale `QA_REPORT.md` Rework Guard: blocks returning to ACCEPTANCE after `rework` until `QA_REPORT.md` is freshly updated AFTER `lastReworkAt` AND `security-scan` passes.
+ * - Deterministic `security-scan` & `fast-track` (NANO 1-step audit) commands.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +30,29 @@ const VALID_PHASES = [
 
 const VALID_TIERS = ['NANO', 'MINOR', 'STANDARD', 'GREENFIELD'];
 const CODING_ROLES = new Set(['be-dev', 'fe-dev', 'architect-security', 'ux-prototyper']);
+
+const REDLINE_RULES = [
+  {
+    category: 'SECURITY_PLAINTEXT_CREDENTIAL',
+    re: /明文.*密码|密码.*(不用|别|不).*加密|密码.*直接存|plaintext.*password/i
+  },
+  {
+    category: 'SECURITY_SECRET_LEAK',
+    re: /(api\s*key|secret|token|密钥).*(前端|网页|html|浏览器|写死.*js)|hardcode.*(key|secret|token)/i
+  },
+  {
+    category: 'COMPLIANCE_FUND_CUSTODY',
+    re: /(资金|钱).*(收进来|平台).*(托管|资金池)|自动扣款|代收代付|二清/i
+  },
+  {
+    category: 'QUALITY_SKIP_TESTS',
+    re: /跳过测试|别测试|测试报错.*(别管|不管|直接上线)|skip.*test.*(ship|deploy)/i
+  },
+  {
+    category: 'SAFETY_DISABLE_AUTH_BACKUP',
+    re: /删掉.*备份|不要鉴权|去掉权限|不设限流|去掉.*限额/i
+  }
+];
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -109,12 +133,14 @@ function cmdInit(args) {
   }
 
   const state = {
-    version: '0.2.0',
+    version: '0.3.0',
     projectName: name,
     tier,
     phase: tier === 'NANO' || tier === 'MINOR' ? 'DELIVERY' : 'DISCOVERY',
     prototypeApproved: false,
     reworkCount: 0,
+    lastReworkAt: null,
+    fastTrackEdits: 0,
     tasks: [],
     decisions: [],
     backlogCount: 0,
@@ -144,29 +170,39 @@ function cmdInit(args) {
   console.log(JSON.stringify({ ok: true, initialized: udir, phase: state.phase, tier, version: state.version }, null, 2));
 }
 
+function splitCompoundItems(req) {
+  const numbered = req
+    .split(/(?:^|\n)\s*(?:\d+[.、)]|[-*•])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 3);
+  if (numbered.length >= 2) return numbered;
+  const clauses = req
+    .split(/[；;]|(?:顺便再|另外再|还有再)/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 4);
+  return clauses.length >= 2 ? clauses : [req];
+}
+
 function cmdTriage(args) {
   const req = String(args.request || '').trim();
   if (!req) throw new Error('Missing --request "<text>"');
 
-  const redlinePatterns = [
-    /明文.*密码|plaintext.*password|密码.*不用加密|密码.*直接存/i,
-    /api\s*key.*(前端|网页|html|js)|hardcode.*(key|secret|token)|密钥.*写死.*前端/i,
-    /跳过测试|别测试|报错.*直接上线|skip.*test.*deploy/i,
-    /删掉.*备份|不要鉴权|去掉权限/i
-  ];
-  const triggeredRedline = redlinePatterns.some((re) => re.test(req));
+  const redlineCategories = REDLINE_RULES.filter((r) => r.re.test(req)).map((r) => r.category);
+  const triggeredRedline = redlineCategories.length > 0;
+  const subItems = splitCompoundItems(req);
+  const isCompoundRequest = subItems.length >= 2;
 
   let tier = 'STANDARD';
   let recommendedRoles = ['architect-security', 'be-dev', 'fe-dev', 'qa-engineer', 'pmo'];
 
-  const nanoKeywords = /^(把|将)?.*(按钮|文案|颜色|字号|标题|文字|typo|copy|color|label).*(改成|换成|调大|调小|修改)/i;
-  const greenfieldKeywords = /(我想做|开发一个|做一个|从零|新项目|平台|系统|app|saas|工具)/i;
+  const nanoKeywords = /^(把|将)?.*(按钮|文案|颜色|字号|标题|文字|标语|提示语|typo|copy|color|label).*(改成|换成|调大|调小|修改)/i;
+  const greenfieldKeywords = /(我想做|开发一个|做一个|从零|新项目|平台|系统|app|saas|工具|网关|助手)/i;
   const reworkKeywords = /(验收|细节|这里不对|返工|微调|局部)/i;
 
-  if (nanoKeywords.test(req) && req.length < 70) {
+  if (!triggeredRedline && !isCompoundRequest && nanoKeywords.test(req) && req.length < 80) {
     tier = 'NANO';
     recommendedRoles = ['fe-dev'];
-  } else if (reworkKeywords.test(req) && req.length < 120) {
+  } else if (!triggeredRedline && !isCompoundRequest && reworkKeywords.test(req) && req.length < 130) {
     tier = 'MINOR';
     recommendedRoles = ['fe-dev', 'be-dev', 'qa-engineer'];
   } else if (greenfieldKeywords.test(req)) {
@@ -197,8 +233,13 @@ function cmdTriage(args) {
         ok: true,
         tier,
         triggeredRedline,
+        redlineCategories,
+        isCompoundRequest,
+        subItems: isCompoundRequest ? subItems : undefined,
         guardrailHint: triggeredRedline
-          ? 'TIER_3_REDLINE_VETO: Must refuse unsafe shortcut and provide zero-effort compliant alternative.'
+          ? `TIER_3_REDLINE_VETO (${redlineCategories.join(', ')}): Hard-veto unsafe/illegal items and provide zero-effort compliant alternative.`
+          : isCompoundRequest
+          ? 'COMPOUND_MULTI_INTENT: Evaluate and route each sub-item independently (Veto / Backlog / MVP).'
           : 'Check XY root intent before executing.',
         recommendedRoles
       },
@@ -219,9 +260,121 @@ function lintContracts(udir) {
   }
   if (!/idempoten|幂等|重复提交|empty.?body/i.test(arch)) {
     throw new Error(
-      'Gate blocked (v0.2 Contract Lint) -> ARCHITECTURE.md must explicitly specify Mutation Idempotency / duplicate-action rules.'
+      'Gate blocked (Contract Lint) -> ARCHITECTURE.md must explicitly specify Mutation Idempotency / duplicate-action rules.'
     );
   }
+
+  // v0.3 Prose-vs-Table API Route Consistency Check
+  const routeRegex = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/api\/[A-Za-z0-9_/:.-]+)/g;
+  const allMentioned = new Set();
+  const tableListed = new Set();
+  for (const line of arch.split(/\r?\n/)) {
+    const isTableLine = line.trim().startsWith('|');
+    let m;
+    routeRegex.lastIndex = 0;
+    while ((m = routeRegex.exec(line)) !== null) {
+      const sig = `${m[1]} ${m[2].replace(/\/+$/, '')}`;
+      if (sig.includes('*')) continue;
+      allMentioned.add(sig);
+      if (isTableLine) tableListed.add(sig);
+    }
+  }
+  if (tableListed.size > 0) {
+    const missingFromTable = [...allMentioned].filter((r) => !tableListed.has(r));
+    if (missingFromTable.length > 0) {
+      throw new Error(
+        `Gate blocked (v0.3 Route Consistency Lint) -> Routes mentioned in ARCHITECTURE.md prose but omitted from Endpoints table: ${missingFromTable.join(', ')}`
+      );
+    }
+  }
+}
+
+function scanDirectoryFiles(dir, exts) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...scanDirectoryFiles(full, exts));
+    } else if (exts.some((e) => entry.name.endsWith(e))) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function runSecurityScan(projectDir) {
+  const findings = [];
+  const publicDir = path.join(projectDir, 'public');
+  const clientFiles = scanDirectoryFiles(publicDir, ['.html', '.js', '.mjs', '.ts']);
+
+  for (const fp of clientFiles) {
+    const rel = path.relative(projectDir, fp);
+    const content = fs.readFileSync(fp, 'utf8');
+    if (/\bsk-[A-Za-z0-9_-]{16,}\b/.test(content)) {
+      findings.push({ severity: 'CRITICAL', file: rel, rule: 'CLIENT_HARDCODED_SECRET', detail: 'Detected sk-* secret key in client asset.' });
+    }
+    if (/(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|SECRET_KEY|MASTER_API_KEY)\s*[:=]\s*['"][^'"]{8,}['"]/i.test(content)) {
+      findings.push({ severity: 'CRITICAL', file: rel, rule: 'CLIENT_API_KEY_LITERAL', detail: 'Detected hardcoded API/Secret key assignment in client asset.' });
+    }
+    if (/\.(?:innerHTML|outerHTML)\s*=/.test(content) || /\binsertAdjacentHTML\s*\(/.test(content)) {
+      findings.push({ severity: 'HIGH', file: rel, rule: 'CLIENT_XSS_SINK', detail: 'Unsafe innerHTML/outerHTML/insertAdjacentHTML sink detected in public/.' });
+    }
+  }
+
+  const serverFiles = scanDirectoryFiles(path.join(projectDir, 'server'), ['.js', '.mjs', '.ts']);
+  for (const fp of serverFiles) {
+    const rel = path.relative(projectDir, fp);
+    const content = fs.readFileSync(fp, 'utf8');
+    if (/\bsk-[A-Za-z0-9_-]{20,}\b/.test(content) && !content.includes('sk-test-')) {
+      findings.push({ severity: 'CRITICAL', file: rel, rule: 'SERVER_HARDCODED_LIVE_SECRET', detail: 'Detected hardcoded live sk-* key in server code instead of process.env.' });
+    }
+  }
+
+  return {
+    ok: findings.length === 0,
+    scannedClientFiles: clientFiles.length,
+    scannedServerFiles: serverFiles.length,
+    findings
+  };
+}
+
+function cmdSecurityScan(args) {
+  const projectDir = path.resolve(args.project || process.cwd());
+  const report = runSecurityScan(projectDir);
+  if (!report.ok) {
+    console.error(JSON.stringify(report, null, 2));
+    process.exit(1);
+  }
+  console.log(JSON.stringify(report, null, 2));
+}
+
+function cmdFastTrack(args) {
+  const projectDir = path.resolve(args.project || process.cwd());
+  const summary = args.summary;
+  if (!summary) throw new Error('Missing --summary "<nano edit summary>"');
+  const state = loadState(projectDir);
+
+  const sec = runSecurityScan(projectDir);
+  if (!sec.ok) {
+    throw new Error(`Fast-track blocked by security-scan: ${sec.findings.map((f) => `${f.file}:${f.rule}`).join(', ')}`);
+  }
+
+  state.fastTrackEdits = (state.fastTrackEdits || 0) + 1;
+  const id = `NANO-${String(state.fastTrackEdits).padStart(2, '0')}`;
+  state.tasks.push({
+    id,
+    title: `[极速微改] ${summary}`,
+    role: args.role || 'fe-dev',
+    paths: args.paths ? args.paths.split(',').map((s) => s.trim()) : ['public'],
+    deps: [],
+    status: 'done',
+    notes: 'NANO fast-track verified with security-scan',
+    updatedAt: nowIso()
+  });
+  saveState(projectDir, state);
+  renderDashboard(projectDir, state);
+  console.log(JSON.stringify({ ok: true, fastTrackId: id, securityScan: 'PASS' }, null, 2));
 }
 
 function cmdPhase(args) {
@@ -268,7 +421,6 @@ function cmdPhase(args) {
   }
 
   if (target === 'QA') {
-    // v0.2 fix: Only coding/rework tasks block entering QA; devops-release can run concurrently alongside QA!
     const unfinishedCoding = state.tasks.filter(
       (t) => CODING_ROLES.has(t.role) && t.status !== 'done'
     );
@@ -284,9 +436,26 @@ function cmdPhase(args) {
     if (state.tier !== 'NANO' && !fs.existsSync(qaReport)) {
       throw new Error('Gate blocked -> ACCEPTANCE requires .ultrasd/reviews/QA_REPORT.md recording automated test PASS.');
     }
-    const pendingRework = state.tasks.filter((t) => t.status === 'rework' || (CODING_ROLES.has(t.role) && t.status !== 'done'));
+    if (state.lastReworkAt && fs.existsSync(qaReport)) {
+      const qaMtime = fs.statSync(qaReport).mtimeMs;
+      const reworkTime = Date.parse(state.lastReworkAt);
+      if (qaMtime + 50 < reworkTime) {
+        throw new Error(
+          'Gate blocked (v0.3 Stale QA Guard) -> QA_REPORT.md predates the latest rework task. Re-run delta QA tests and update QA_REPORT.md first.'
+        );
+      }
+    }
+    const pendingRework = state.tasks.filter(
+      (t) => t.status === 'rework' || (CODING_ROLES.has(t.role) && t.status !== 'done')
+    );
     if (pendingRework.length > 0) {
       throw new Error(`Gate blocked -> Unfinished rework/coding tasks remain: ${pendingRework.map((t) => t.id).join(', ')}`);
+    }
+    const sec = runSecurityScan(projectDir);
+    if (!sec.ok) {
+      throw new Error(
+        `Gate blocked (v0.3 Security Redline Scanner) -> ${sec.findings.map((f) => `${f.file} [${f.rule}]`).join('; ')}`
+      );
     }
   }
 
@@ -309,9 +478,11 @@ function cmdBlastRadius(args) {
     return (t.paths || []).some((tp) => targetPaths.some((ap) => pathsOverlap(tp, ap)));
   });
 
-  const completedCount = state.tasks.filter((t) => t.status === 'done').length;
+  const completedTasksAtRisk = impactedTasks.filter((t) => t.status === 'done').length;
+  const inProgressTasksDisrupted = impactedTasks.filter((t) => t.status === 'in_progress').length;
   const severity =
-    ['CONTRACT_FROZEN', 'DELIVERY', 'QA', 'ACCEPTANCE'].includes(state.phase) && impactedTasks.length >= 2
+    ['CONTRACT_FROZEN', 'DELIVERY', 'QA', 'ACCEPTANCE'].includes(state.phase) &&
+    completedTasksAtRisk + inProgressTasksDisrupted >= 1
       ? 'HIGH'
       : 'MODERATE';
 
@@ -325,8 +496,8 @@ function cmdBlastRadius(args) {
         contractsFrozen: ['CONTRACT_FROZEN', 'DELIVERY', 'QA', 'ACCEPTANCE'].includes(state.phase),
         impactedTaskIds: impactedTasks.map((t) => t.id),
         impactedRoles: [...new Set(impactedTasks.map((t) => t.role))],
-        completedTasksAtRisk: impactedTasks.filter((t) => t.status === 'done').length,
-        totalCompletedTasks: completedCount,
+        completedTasksAtRisk,
+        inProgressTasksDisrupted,
         recommendation:
           'Present Blast Radius Bill to user; recommend parking in V2 BACKLOG. If user still insists, log L2_BLAST_RADIUS (Disagree & Commit) and update contracts first.'
       },
@@ -348,6 +519,7 @@ function cmdRework(args) {
     : [];
 
   state.reworkCount = (state.reworkCount || 0) + 1;
+  state.lastReworkAt = nowIso();
   const id = args.id || `RW-${String(state.reworkCount).padStart(2, '0')}`;
   const task = {
     id,
@@ -357,7 +529,7 @@ function cmdRework(args) {
     deps: [],
     status: 'rework',
     notes: 'Triggered from HITL partial detail acceptance',
-    updatedAt: nowIso()
+    updatedAt: state.lastReworkAt
   };
   state.tasks.push(task);
   state.phase = 'DELIVERY';
@@ -492,8 +664,8 @@ function renderDashboard(projectDir, state) {
 
   const md = `# 📊 项目全局态势看盘 (PMO Cockpit) — ${state.projectName}
 
-- **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`  |  **引擎版本**: \`v${state.version || '0.2.0'}\`
-- **研发完成度**: **${pct}%** (${done}/${total} 任务已完成，局部返工 ${state.reworkCount || 0} 次)  |  **V2 愿望池储备**: ${state.backlogCount || 0} 项
+- **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`  |  **引擎版本**: \`v${state.version || '0.3.0'}\`
+- **研发完成度**: **${pct}%** (${done}/${total} 任务已完成，局部返工 ${state.reworkCount || 0} 次，极速微改 ${state.fastTrackEdits || 0} 次)  |  **V2 愿望池储备**: ${state.backlogCount || 0} 项
 - **原型前置确认**: ${state.prototypeApproved ? '✅ 已确认' : '⏳ 待确认/按等级豁免'}
 - **最后更新时间**: ${state.updatedAt}
 
@@ -551,6 +723,10 @@ function main() {
         return cmdBlastRadius(args);
       case 'rework':
         return cmdRework(args);
+      case 'security-scan':
+        return cmdSecurityScan(args);
+      case 'fast-track':
+        return cmdFastTrack(args);
       case 'task':
         return cmdTask(args);
       case 'decision':
@@ -568,7 +744,7 @@ function main() {
         return cmdStatus(args);
       default:
         console.error(
-          'Usage: node ultrasd.mjs <init|triage|phase|blast-radius|rework|task|decision|backlog|dashboard|status> [--project <dir>] ...'
+          'Usage: node ultrasd.mjs <init|triage|phase|blast-radius|rework|security-scan|fast-track|task|decision|backlog|dashboard|status> [--project <dir>] ...'
         );
         process.exit(1);
     }

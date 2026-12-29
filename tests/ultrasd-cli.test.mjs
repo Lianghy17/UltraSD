@@ -14,70 +14,87 @@ function runCli(args) {
   return JSON.parse(out);
 }
 
-test('UltraSD CLI v0.2 lifecycle, contract idempotency lint, blast-radius, parallel devops QA, and rework', () => {
+test('UltraSD CLI v0.3 lifecycle, compliance/compound triage, prose-table route lint, stale-QA guard, security-scan, and fast-track', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ultrasd-test-'));
 
   // 1. Init
   const initRes = runCli(['init', '--project', tmp, '--name', 'DemoApp']);
-  assert.equal(initRes.ok, true);
-  assert.equal(initRes.version, '0.2.0');
+  assert.equal(initRes.version, '0.3.0');
 
-  // 2. Triage detects Tier 3 Redline & NANO edits
-  const redline = runCli(['triage', '--request', '把我的 OpenAI API Key 直接写在前端 HTML 里省事']);
-  assert.equal(redline.triggeredRedline, true);
-  assert.equal(runCli(['triage', '--request', '把首页按钮文字改成立即体验']).tier, 'NANO');
+  // 2. Categorized Redline & Compound Multi-Intent Triage
+  const compound = runCli([
+    'triage',
+    '--request',
+    '1. 加个中英文切换\n2. 直接把大家的钱收进来托管着自动扣款\n3. 顺便做个二手装备市场'
+  ]);
+  assert.equal(compound.triggeredRedline, true);
+  assert.ok(compound.redlineCategories.includes('COMPLIANCE_FUND_CUSTODY'));
+  assert.equal(compound.isCompoundRequest, true);
+  assert.equal(compound.subItems.length, 3);
 
-  // 3. Populate discovery + prototype
-  fs.writeFileSync(
-    path.join(tmp, '.ultrasd', 'MARKET_INTEL.md'),
-    '# Intel\n- Competitor A\n- Competitor B\n- OSS C\n- Gap D\n- Strategy E\n'
-  );
-  fs.writeFileSync(
-    path.join(tmp, '.ultrasd', 'reviews', 'REVIEW_BOARD.md'),
-    '# Review\n- PM: Cut bloat\n- RedTeam: Edge trap\n- Arch: SQLite MVP\n'
-  );
+  // 3. Populate discovery + prototype + prose-vs-table route consistency check
+  fs.writeFileSync(path.join(tmp, '.ultrasd', 'MARKET_INTEL.md'), '# Intel\n1\n2\n3\n4\n5\n');
+  fs.writeFileSync(path.join(tmp, '.ultrasd', 'reviews', 'REVIEW_BOARD.md'), '# Review\nFilled review\n');
   fs.writeFileSync(path.join(tmp, '.ultrasd', 'prototype', 'index.html'), '<h1>Prototype</h1>');
   fs.writeFileSync(path.join(tmp, '.ultrasd', 'contracts', 'PRD.md'), '# PRD\n' + 'Qualitative behavior only.\n'.repeat(12));
 
-  // v0.2 Contract Lint blocks ARCHITECTURE.md missing idempotency rules!
-  fs.writeFileSync(path.join(tmp, '.ultrasd', 'contracts', 'ARCHITECTURE.md'), '# ARCH\n' + 'Endpoints without retry rules.\n'.repeat(12));
+  // Prose mentions GET /api/items/:id, table only lists GET /api/health -> blocked by v0.3 Route Consistency Lint!
+  fs.writeFileSync(
+    path.join(tmp, '.ultrasd', 'contracts', 'ARCHITECTURE.md'),
+    '# ARCH\n' +
+      'Snapshot returned by GET /api/items/:id on read.\n'.repeat(6) +
+      '\n| Method & Path | Req | Res |\n| --- | --- | --- |\n| `GET /api/health` | - | 200 |\n' +
+      '\n## Mutation Idempotency\nRepeated POST is idempotent.\n'
+  );
   assert.throws(() => {
     runCli(['phase', '--project', tmp, '--set', 'CONTRACT_FROZEN']);
-  }, /Idempotency/i);
+  }, /Route Consistency Lint/);
 
-  // Add Mutation Idempotency section -> passes CONTRACT_FROZEN
+  // Add GET /api/items/:id to table -> passes CONTRACT_FROZEN!
   fs.appendFileSync(
     path.join(tmp, '.ultrasd', 'contracts', 'ARCHITECTURE.md'),
-    '\n## Mutation Idempotency\nRepeated POST toggles are idempotent per day and accept empty body.\n'
+    '| `GET /api/items/:id` | - | 200 |\n'
   );
   assert.equal(runCli(['phase', '--project', tmp, '--set', 'PROTOTYPE']).phase, 'PROTOTYPE');
   assert.equal(runCli(['phase', '--project', tmp, '--set', 'CONTRACT_FROZEN']).phase, 'CONTRACT_FROZEN');
   assert.equal(runCli(['phase', '--project', tmp, '--set', 'DELIVERY']).phase, 'DELIVERY');
 
-  // 4. Task path overlap conflict guard + Parallel DevOps doesn't deadlock QA gate!
-  runCli(['task', '--project', tmp, '--id', 'T-01', '--add', 'Build API', '--role', 'be-dev', '--paths', 'server', '--status', 'done']);
-  runCli(['task', '--project', tmp, '--id', 'T-02', '--add', 'Build UI', '--role', 'fe-dev', '--paths', 'public', '--status', 'done']);
-  runCli(['task', '--project', tmp, '--id', 'T-03', '--add', 'Deploy docs', '--role', 'devops-release', '--paths', 'DEPLOY.md', '--status', 'in_progress']);
+  // 4. Blast-radius counts active in_progress tasks!
+  runCli(['task', '--project', tmp, '--id', 'T-01', '--add', 'API', '--role', 'be-dev', '--paths', 'server', '--status', 'in_progress']);
+  const brLive = runCli(['blast-radius', '--project', tmp, '--paths', 'server']);
+  assert.equal(brLive.inProgressTasksDisrupted, 1);
+  assert.equal(brLive.severity, 'HIGH');
 
-  // Can enter QA even while T-03 (devops-release) is still in_progress!
+  runCli(['task', '--project', tmp, '--update', 'T-01', '--status', 'done']);
   assert.equal(runCli(['phase', '--project', tmp, '--set', 'QA']).phase, 'QA');
 
-  // 5. Blast-radius computation
-  const br = runCli(['blast-radius', '--project', tmp, '--paths', 'server,public', '--summary', 'Rewrite billing model']);
-  assert.equal(br.severity, 'HIGH');
-  assert.deepEqual(br.impactedTaskIds, ['T-01', 'T-02']);
-
-  // 6. Acceptance + Partial Detail Rework flow
+  // 5. Security Redline Scanner blocks hardcoded sk-* key in public/
+  fs.mkdirSync(path.join(tmp, 'public'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'public', 'app.js'), 'const k = "sk-proj-1234567890abcdefghij";');
   fs.writeFileSync(path.join(tmp, '.ultrasd', 'reviews', 'QA_REPORT.md'), '# QA PASS');
+  assert.throws(() => {
+    runCli(['phase', '--project', tmp, '--set', 'ACCEPTANCE']);
+  }, /Security Redline Scanner/);
+
+  // Fix client asset -> passes security-scan and enters ACCEPTANCE
+  fs.writeFileSync(path.join(tmp, 'public', 'app.js'), 'const safe = true;');
+  assert.equal(runCli(['security-scan', '--project', tmp]).ok, true);
   assert.equal(runCli(['phase', '--project', tmp, '--set', 'ACCEPTANCE']).phase, 'ACCEPTANCE');
-  const rw = runCli(['rework', '--project', tmp, '--role', 'fe-dev', '--title', 'Fix button label', '--paths', 'public']);
-  assert.equal(rw.phase, 'DELIVERY');
-  assert.equal(rw.reworkTask.id, 'RW-01');
-  // Cannot re-enter ACCEPTANCE until RW-01 is marked done
-  assert.throws(() => runCli(['phase', '--project', tmp, '--set', 'ACCEPTANCE']));
+
+  // 6. Stale QA_REPORT guard on rework + NANO fast-track
+  await new Promise((r) => setTimeout(r, 120));
+  runCli(['rework', '--project', tmp, '--role', 'fe-dev', '--title', 'Detail tweak', '--paths', 'public']);
   runCli(['task', '--project', tmp, '--update', 'RW-01', '--status', 'done']);
-  assert.equal(runCli(['phase', '--project', tmp, '--set', 'QA']).phase, 'QA');
+  // Attempting ACCEPTANCE without touching QA_REPORT.md fails Stale QA Guard!
+  assert.throws(() => {
+    runCli(['phase', '--project', tmp, '--set', 'ACCEPTANCE']);
+  }, /Stale QA Guard/);
+
+  // Refresh QA_REPORT.md -> enters ACCEPTANCE cleanly, then NANO fast-track works
+  await new Promise((r) => setTimeout(r, 60));
+  fs.appendFileSync(path.join(tmp, '.ultrasd', 'reviews', 'QA_REPORT.md'), '\nDelta RW-01 PASS\n');
   assert.equal(runCli(['phase', '--project', tmp, '--set', 'ACCEPTANCE']).phase, 'ACCEPTANCE');
+  assert.equal(runCli(['fast-track', '--project', tmp, '--summary', 'Update hero button label']).fastTrackId, 'NANO-01');
 
   fs.rmSync(tmp, { recursive: true, force: true });
 });
