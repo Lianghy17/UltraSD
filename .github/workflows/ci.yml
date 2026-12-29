@@ -1,4 +1,4 @@
-name: UltraSD CI
+name: UltraSDE CI
 
 on:
   push:
@@ -23,13 +23,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run UltraSD CLI & Gate Engine Unit Tests
-        run: node --test tests/ultrasd-cli.test.mjs
+      - name: Run UltraSDE CLI & Gate Engine Unit Tests
+        run: node --test tests/ultrasde-cli.test.mjs
 
       - name: Verify Unified Public CLI Doctor & Help
         run: |
-          node bin/ultrasd-cli.mjs --help
-          node bin/ultrasd-cli.mjs doctor
+          node bin/ultrasde-cli.mjs --help
+          node bin/ultrasde-cli.mjs doctor
 
       - name: Run All 3 RSI Benchmark Case Test Suites (23 E2E & Security Tests)
         run: |
@@ -42,6 +42,6 @@ jobs:
           node cases/case-01-focus-habit/scripts/smoke.mjs
           node cases/case-02-split-ledger/scripts/smoke.mjs
           node cases/case-03-team-prompt-vault/scripts/smoke.mjs
-          node skills/ultrasd/scripts/ultrasd.mjs security-scan --project cases/case-01-focus-habit
-          node skills/ultrasd/scripts/ultrasd.mjs security-scan --project cases/case-02-split-ledger
-          node skills/ultrasd/scripts/ultrasd.mjs security-scan --project cases/case-03-team-prompt-vault
+          node skills/ultrasde/scripts/ultrasde.mjs security-scan --project cases/case-01-focus-habit
+          node skills/ultrasde/scripts/ultrasde.mjs security-scan --project cases/case-02-split-ledger
+          node skills/ultrasde/scripts/ultrasde.mjs security-scan --project cases/case-03-team-prompt-vault

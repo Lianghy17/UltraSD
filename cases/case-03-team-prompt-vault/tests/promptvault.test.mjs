@@ -655,7 +655,7 @@ test('Security NFRs: Path traversal 403, >16KB payload 413, per-IP rate limit 42
     '/%2e%2e/package.json',
     '/..%5cpackage.json',
     '/.env',
-    '/.ultrasd/state.json'
+    '/.ultrasde/state.json'
   ];
   for (const maliciousPath of traversalPaths) {
     const res = await rawHttpRequest({ port: ctx.port, method: 'GET', rawPath: maliciousPath });

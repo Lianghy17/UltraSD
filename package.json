@@ -1,18 +1,18 @@
 {
-  "name": "ultrasd",
+  "name": "ultrasde",
   "version": "1.1.0",
   "description": "Principled AI Co-Founder & Full-Lifecycle Product Development Studio Skill for Claude Code, OpenAI Codex, and Google Antigravity.",
   "author": {
     "name": "Lianghy17",
     "url": "https://github.com/Lianghy17"
   },
-  "homepage": "https://github.com/Lianghy17/UltraSD#readme",
+  "homepage": "https://github.com/Lianghy17/UltraSDE#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lianghy17/UltraSD.git"
+    "url": "git+https://github.com/Lianghy17/UltraSDE.git"
   },
   "bugs": {
-    "url": "https://github.com/Lianghy17/UltraSD/issues"
+    "url": "https://github.com/Lianghy17/UltraSDE/issues"
   },
   "type": "module",
   "license": "MIT",
@@ -28,7 +28,7 @@
     "pmo"
   ],
   "bin": {
-    "ultrasd": "./bin/ultrasd-cli.mjs"
+    "ultrasde": "./bin/ultrasde-cli.mjs"
   },
   "files": [
     "bin/",
@@ -44,10 +44,10 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "test": "node --test tests/ultrasd-cli.test.mjs",
+    "test": "node --test tests/ultrasde-cli.test.mjs",
     "test:cases": "node --test cases/case-01-focus-habit/tests/focuspet.test.mjs cases/case-02-split-ledger/tests/splitsnap.test.mjs cases/case-03-team-prompt-vault/tests/promptvault.test.mjs",
-    "test:all": "node --test tests/ultrasd-cli.test.mjs cases/case-01-focus-habit/tests/focuspet.test.mjs cases/case-02-split-ledger/tests/splitsnap.test.mjs cases/case-03-team-prompt-vault/tests/promptvault.test.mjs",
-    "install:local": "node skills/ultrasd/scripts/install.mjs --target .",
-    "install:global": "node skills/ultrasd/scripts/install.mjs --global --host all"
+    "test:all": "node --test tests/ultrasde-cli.test.mjs cases/case-01-focus-habit/tests/focuspet.test.mjs cases/case-02-split-ledger/tests/splitsnap.test.mjs cases/case-03-team-prompt-vault/tests/promptvault.test.mjs",
+    "install:local": "node skills/ultrasde/scripts/install.mjs --target .",
+    "install:global": "node skills/ultrasde/scripts/install.mjs --global --host all"
   }
 }

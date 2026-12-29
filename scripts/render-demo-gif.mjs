@@ -371,7 +371,7 @@ function buildGifForLang(browser, tmpDir, lang, outPath) {
 
 function main() {
   const browser = findBrowser();
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultrasd-gif-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ultrasde-gif-'));
   try {
     const zh = buildGifForLang(browser, tmpDir, 'zh', OUT_GIF_ZH);
     const en = buildGifForLang(browser, tmpDir, 'en', OUT_GIF_EN);

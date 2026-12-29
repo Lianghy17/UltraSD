@@ -7,7 +7,7 @@ on:
 
 jobs:
   publish:
-    name: Verify & Publish ultrasd to npm
+    name: Verify & Publish ultrasde to npm
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,8 +25,8 @@ jobs:
 
       - name: Run Gate Engine & Security Verification
         run: |
-          node --test tests/ultrasd-cli.test.mjs
-          node bin/ultrasd-cli.mjs doctor
+          node --test tests/ultrasde-cli.test.mjs
+          node bin/ultrasde-cli.mjs doctor
 
       - name: Publish package with npm provenance
         run: npm publish --provenance --access public

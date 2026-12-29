@@ -1,11 +1,11 @@
 # Changelog
 
-All notable changes to **UltraSD** are documented in this file.
+All notable changes to **UltraSDE** are documented in this file.
 
 ## [1.1.0] - 2026-12-29 — Open-Source Flagship Release
 ### Added
-- **Interactive Visual HTML PMO Cockpit (`.ultrasd/dashboard.html`)**: Automatically generated alongside `DASHBOARD.md`, featuring a 7-stage visual lifecycle stepper, filterable WBS lock board, color-coded Co-Founder Governance timeline, V2 Wish Pool cards, and a **1-Click Founder Prompt Builder** for milestone sign-off and detail rework.
-- **Unified Multi-Ecosystem Distribution**: Added `package.json` + `bin/ultrasd-cli.mjs` (`npx ultrasd install | doctor | resume | dashboard`), root `plugin.json` (Antigravity native plugin), and `.claude-plugin/marketplace.json` (Claude Code plugin marketplace).
+- **Interactive Visual HTML PMO Cockpit (`.ultrasde/dashboard.html`)**: Automatically generated alongside `DASHBOARD.md`, featuring a 7-stage visual lifecycle stepper, filterable WBS lock board, color-coded Co-Founder Governance timeline, V2 Wish Pool cards, and a **1-Click Founder Prompt Builder** for milestone sign-off and detail rework.
+- **Unified Multi-Ecosystem Distribution**: Added `package.json` + `bin/ultrasde-cli.mjs` (`npx ultrasde install | doctor | resume | dashboard`), root `plugin.json` (Antigravity native plugin), and `.claude-plugin/marketplace.json` (Claude Code plugin marketplace).
 - **Open-Source Suite**: Bilingual READMEs (`README.md` & `README.en.md`), vector architecture hero (`assets/hero-banner.svg`), cross-OS GitHub Actions CI (`.github/workflows/ci.yml`), `CONTRIBUTING.md`, and `MIT` `LICENSE`.
 
 ## [1.0.0] - 2026-12-29 — RSI Iteration 3 (Driven by Case 3 `PromptVault-Studio`)
@@ -32,4 +32,4 @@ All notable changes to **UltraSD** are documented in this file.
 
 ## [0.1.0] - 2026-12-29 — Initial Bootstrap
 ### Added
-- Core cross-platform `SKILL.md`, 10-role SDLC specs, 3-Tier Co-Founder Governance rubric, host adapters, and deterministic `.ultrasd/` CLI state engine.
+- Core cross-platform `SKILL.md`, 10-role SDLC specs, 3-Tier Co-Founder Governance rubric, host adapters, and deterministic `.ultrasde/` CLI state engine.
