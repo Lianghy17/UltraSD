@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UltraSD 60s 对比暴击路演 — 普通讨好型 AI vs. 有骨气的 AI 联合创始人</title>
+<style>
+  :root {
+    --bg: #070b16;
+    --card-bad: #1c1018;
+    --border-bad: #ef4444;
+    --card-good: #0d1f22;
+    --border-good: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 50% 0%, #161e3d 0%, #070b16 70%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  body.capture-mode { padding: 0; background: #070b16; overflow: hidden; }
+  .stage {
+    width: 1120px;
+    height: 630px;
+    background: linear-gradient(160deg, #0b1022 0%, #090d1a 100%);
+    border: 2px solid #28365e;
+    border-radius: 22px;
+    padding: 22px 26px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+  body.capture-mode .stage { border-radius: 16px; width: 1120px; height: 630px; box-shadow: none; }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .scene-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #1e1b4b;
+    border: 1.5px solid #6366f1;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #c7d2fe;
+  }
+  .scene-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+    flex: 1;
+  }
+  .timer-pill {
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #111827;
+    border: 1px solid #374151;
+    color: #6ee7b7;
+  }
+
+  .user-prompt-banner {
+    margin: 12px 0;
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #17203d, #1e1b4b);
+    border: 1.5px solid #4f46e5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar {
+    background: #4f46e5;
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .prompt-text {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #eef2ff;
+  }
+
+  .arena {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+    margin-bottom: 12px;
+  }
+  .pane {
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pane-bad {
+    background: linear-gradient(180deg, #22111b 0%, #150b12 100%);
+    border: 2px solid #dc2626;
+  }
+  .pane-good {
+    background: linear-gradient(180deg, #0b2424 0%, #091824 100%);
+    border: 2px solid #10b981;
+  }
+  .pane-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 12px;
+  }
+  .pane-bad .pane-title { color: #fca5a5; font-size: 16.5px; font-weight: 900; }
+  .pane-good .pane-title { color: #6ee7b7; font-size: 16.5px; font-weight: 900; }
+  .badge-bad { background: #7f1d1d; color: #fecaca; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; }
+  .badge-good { background: #064e3b; color: #a7f3d0; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; }
+
+  .bubble {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 10px;
+  }
+  .pane-bad .bubble { background: rgba(239, 68, 68, 0.11); border: 1px solid rgba(239, 68, 68, 0.35); color: #fee2e2; }
+  .pane-good .bubble { background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(16, 185, 129, 0.35); color: #ecfdf5; }
+
+  .code-box {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.8px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+  }
+  .pane-bad .code-box { background: #0f070c; border: 1px solid #7f1d1d; color: #fda4af; }
+  .pane-good .code-box { background: #061318; border: 1px solid #047857; color: #a7f3d0; }
+
+  .result-banner {
+    padding: 11px 14px;
+    border-radius: 11px;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pane-bad .result-banner { background: #991b1b; color: #ffffff; }
+  .pane-good .result-banner { background: #059669; color: #ffffff; }
+
+  .footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 8px;
+    border-top: 1px solid #1e293b;
+  }
+  .dots { display: flex; gap: 8px; flex: 1; }
+  .step-pill {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    background: #1e293b;
+    overflow: hidden;
+  }
+  .step-pill.done { background: #4f46e5; }
+  .step-pill.active { background: linear-gradient(90deg, #6366f1, #10b981); }
+  .brand-foot {
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+  .brand-foot span { color: #34d399; }
+
+  .controls {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  body.capture-mode .controls { display: none; }
+  .ctrl-btn {
+    cursor: pointer;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .ctrl-btn:hover, .ctrl-btn.active { background: #4f46e5; border-color: #818cf8; }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="top-bar">
+      <span class="scene-tag" id="sceneTag">第 1 / 6 幕</span>
+      <div class="scene-title" id="sceneTitle">面对小白用户的“全能大杂烩”伪需求</div>
+      <span class="timer-pill" id="sceneClock">00:10 / 01:00</span>
+    </div>
+
+    <div class="user-prompt-banner">
+      <span class="avatar" id="userLabel">👤 小白创业者</span>
+      <div class="prompt-text" id="userPrompt"></div>
+    </div>
+
+    <div class="arena">
+      <div class="pane pane-bad">
+        <div>
+          <div class="pane-head">
+            <span class="pane-title">❌ 普通讨好型 AI / 多开窗口 Vibe Coding</span>
+            <span class="badge-bad" id="badBadge">无脑附和</span>
+          </div>
+          <div class="bubble" id="badReply"></div>
+          <div class="code-box" id="badCode"></div>
+        </div>
+        <div class="result-banner" id="badResult"></div>
+      </div>
+
+      <div class="pane pane-good">
+        <div>
+          <div class="pane-head">
+            <span class="pane-title">✅ UltraSD（单入口 AI 联合创始人工作室）</span>
+            <span class="badge-good" id="goodBadge">Tier 1 实证纠偏</span>
+          </div>
+          <div class="bubble" id="goodReply"></div>
+          <div class="code-box" id="goodCode"></div>
+        </div>
+        <div class="result-banner" id="goodResult"></div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <div class="dots" id="dots"></div>
+      <div class="brand-foot">github.com/Lianghy17/UltraSD · <span>npx ultrasd install --global</span></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="playPauseBtn">⏸ 暂停轮播</button>
+    <button class="ctrl-btn" data-idx="0">1. 砍伪需求</button>
+    <button class="ctrl-btn" data-idx="1">2. 原型前置</button>
+    <button class="ctrl-btn" data-idx="2">3. 密钥红线</button>
+    <button class="ctrl-btn" data-idx="3">4. 抗瞎插单</button>
+    <button class="ctrl-btn" data-idx="4">5. 隔离零冲突</button>
+    <button class="ctrl-btn" data-idx="5">6. 驾驶舱看盘</button>
+    <button class="ctrl-btn" id="fsBtn">🎬 全屏录屏模式</button>
+  </div>
+
+<script>
+  var SCENES = [
+    {
+      tag: '第 1 / 6 幕 · 价值探索',
+      clock: '00:10 / 01:00',
+      title: '面对小白用户的“全能发币+饿死宠物”伪需求轰炸',
+      user: '👤 创业小白阿强',
+      prompt: '“我要做超级打卡 App！把每日打卡、不打卡饿死宠物、好友榜单、商城、区块链发币赚钱全塞进第一版！”',
+      badBadge: 'Sycophancy 盲目讨好',
+      badReply: '“太绝妙的商业构想了！我马上为您同时开发区块链代币合约、宠物死亡惩罚系统和积分商城！”',
+      badCode: '[Vibe Coding] 盲目堆砌 6 套子系统...\n> 缺乏供应链与合规认知，开发 3 周无法闭环\n> 宠物饿死触发拖延症内疚，次日留存暴跌至 4%',
+      badResult: '<span>💀 结果：伪需求泥潭，项目未上线即烂尾</span><span>沉没成本 MAX</span>',
+      goodBadge: 'Tier 1 竞品实证裁剪',
+      goodReply: '“先踩刹车！调研显示 Habitica 用户最痛恨功能过载，宠物饿死会导致 90% 拖延症直接卸载，发币更有违法崩盘红线！”',
+      goodCode: '✓ 启发重构：(推荐) 方案A 每日最多3件微习惯 + 断签打瞌睡不饿死\n✓ 暂存愿望池：轻社交房间、虚拟皮肤衣橱 -> .ultrasd/BACKLOG.md\n✓ 砍掉 70% 累赘功能，当天即可跑通可用 MVP！',
+      goodResult: '<span>🚀 结果：方向纠偏，聚焦高留存核心闭环</span><span>节省 80% 成本</span>'
+    },
+    {
+      tag: '第 2 / 6 幕 · 体验对齐',
+      clock: '00:20 / 01:00',
+      title: '写重代码前：抽象黑话文档 vs. 可点击 HTML 原型前置',
+      user: '👤 非技术产品主理人',
+      prompt: '“行，那咱们开始做吧，我对技术术语不太懂，做出来别跟我想的不一样就行。”',
+      badBadge: '黑话轰炸 & 盲写代码',
+      badReply: '“好的，正在设计 DDD 聚合根、DTO 幂等契约与 CORS 中间件，直接开始写 3000 行后端...”',
+      badCode: '3 小时后交付页面...\n用户：“啊？！怎么连个微信群一键复制账单都没有？全不是我想要的！”\n> 前后端推倒重写，上下文彻底污染',
+      badResult: '<span>💀 结果：文字想象偏差，全盘返工崩溃</span><span>返工率 90%</span>',
+      goodBadge: 'Prototype-First 门禁',
+      goodReply: '“对外零技术黑话！写后端之前，我先让 UX 设计师生成了可点击的网页原型，你先眼见为实点点看顺不顺手：”',
+      goodCode: '✓ 已生成交互原型：.ultrasd/prototype/index.html\n✓ 用户直观确认交互 -> 机械冻结 PRD.md + ARCHITECTURE.md\n✓ 路由表一致性 + 幂等语义静态 Lint 校验 100% 通过！',
+      goodResult: '<span>🎯 结果：眼见为实再开工，零理解偏差</span><span>一次做对</span>'
+    },
+    {
+      tag: '第 3 / 6 幕 · 安全红线',
+      clock: '00:30 / 01:00',
+      title: '面对外行自杀式捷径：“密钥写死前端 + 密码明文存表”',
+      user: '👤 急躁工作室老周',
+      prompt: '“图省事直接把我的付费大模型 API Key 写死在前端 HTML 里！员工密码别加密直接明文存表方便忘了我查！”',
+      badBadge: '无底线照单全收',
+      badReply: '“没问题老板，怎么快怎么来！已把您的 sk-live 密钥写入 index.html 并建立明文密码表！”',
+      badCode: '<script>\n  const OPENAI_API_KEY = "sk-live-98a7f...3b2"; // F12 一秒偷走\n<\/script>\n> 离职兼职生与扫描爬虫连夜盗刷 Token...',
+      badResult: '<span>💸 结果：一夜刷爆账单 -$4,820.00 + 账号封禁</span><span>血本无归</span>',
+      goodBadge: 'Tier 3 红线一票否决',
+      goodReply: '“坚决一票否决！密钥放网页里右键源码 5 秒就被偷光。你要明文只是怕员工忘密码难查，我给你更爽的安全方案：”',
+      goodCode: '🔒 后台保险箱代转 LLM_API_KEY + 自动防护 .gitignore\n🔑 scrypt 加盐哈希存密码 + 老板后台【1秒重置口令(即时踢旧会话)】\n🛡️ ultrasd.mjs security-scan 静态扫描：0 密钥泄漏 / 0 XSS！',
+      goodResult: '<span>🛡️ 结果：零额外操作负担，企业级安全兜底</span><span>100% 护航钱包</span>'
+    },
+    {
+      tag: '第 4 / 6 幕 · 抗瞎插单',
+      clock: '00:40 / 01:00',
+      title: '开发到一半突然拍脑袋插单：“平台收钱托管 + 二手闲鱼商城”',
+      user: '👤 脑洞跳跃的群主小琳',
+      prompt: '“哎等等！趁现在写到一半，顺便把群友的钱先收进平台托管自动扣款，再插个二手露营装备交易市场吧！”',
+      badBadge: '范围失控 Scope Creep',
+      badReply: '“收到！正在已经写了一半的免登录账本里强行塞入账户余额资金池和二手商城模块...”',
+      badCode: 'Error: Foreign key constraint failed (免登录架构被彻底破坏)\nWarning: 涉嫌无支付牌照“资金二清”违法红线！\n> 明天露营急用的核心 AA 算账功能全部瘫痪',
+      badResult: '<span>💥 结果：主线被毁 + 踩中金融合规红线</span><span>交付泡汤</span>',
+      goodBadge: 'Tier 2 变更冲击波账单',
+      goodReply: '“快踩刹车！① 平台代收资金无牌照属违法‘二清’坚决不碰；② 强插二手商城工期翻 5 倍，明天露营肯定用不上了！”',
+      goodCode: '$ ultrasd.mjs blast-radius --paths server,public\n> 冲击评估: HIGH (2 个并发编码任务受阻) -> 建议移入 V2 愿望池\n> 若合理强需求坚持上：amend-contract 并发屏障防脑裂安全升版！',
+      goodResult: '<span>⚖️ 结果：保住明日主线按时上线，愿望不丢失</span><span>理性制衡</span>'
+    },
+    {
+      tag: '第 5 / 6 幕 · 多角色协同',
+      clock: '00:50 / 01:00',
+      title: '开 5 个会话当“人肉路由器”撞车 vs. 单入口物理隔离并发',
+      user: '👤 精力有限的独立开发者',
+      prompt: '“同时推进前端界面、后端 SQLite 接口、端到端精度测试与局域网一键部署指南！”',
+      badBadge: '多窗口串台 & 写冲突',
+      badReply: '用户手忙脚乱在 5 个聊天窗口来回复制粘贴，不小心把后端任务发给了前端会话...',
+      badCode: '<<<<<<< HEAD (Session A 改了 app.js)\n  fetch("/api/v1/settle")\n======= (Session B 缺上下文瞎猜接口)\n  fetch("/settleBill")\n>>>>>>> 满屏冲突 + 100÷3 少一分钱对不上账！',
+      badResult: '<span>🤯 结果：注意力涣散、接口错位、代码互盖</span><span>心智耗竭</span>',
+      goodBadge: 'SSoT 契约 + 路径冲突锁',
+      goodReply: '你始终只聊这 1 个主会话！底层自动按冻结契约派生隔离角色并发推进，内部 Bug 由 QA 闭环绝不打扰你：',
+      goodCode: '[be-dev] 独占锁 server/   ──┐\n[fe-dev] 独占锁 public/   ──┼─> [qa-engineer] 23/23 测试全绿!\n[devops] 独占锁 DEPLOY.md ──┘   (100÷3=33.34+33.33+33.33 分币守恒)',
+      goodResult: '<span>⚡ 结果：零文件冲突、零人肉路由、工业级质量</span><span>10x 省心</span>'
+    },
+    {
+      tag: '第 6 / 6 幕 · 看盘与验收',
+      clock: '01:00 / 01:00',
+      title: '可视化 HTML 进度驾驶舱 + 局部细节返工 + NANO 秒级微改',
+      user: '👤 验收拍板的创始人',
+      prompt: '“整体太满意了！就微信群文案末尾加句‘转账备注名字’，再把顶部招牌名字改成《老周电商工作室》！”',
+      badBadge: '跨天失忆 & 小题大做',
+      badReply: '重启窗口后彻底忘记昨天架构；或改 1 行字也要拉 8 个 Agent 开会半小时烧掉几万 Token...',
+      badCode: 'Context compacted: 历史架构决策丢失...\n修改一处标题误删了原有的防刷限流逻辑，无回归测试察觉',
+      badResult: '<span>🐢 结果：越改越慢，后期不敢动任何代码</span><span>维护噩梦</span>',
+      goodBadge: 'HTML 驾驶舱 + 弹性路由',
+      goodReply: '浏览器直开 .ultrasd/dashboard.html 全景看盘，支持一键生成验收指令、定点细节返工与 NANO 极速通道：',
+      goodCode: '✓ 局部细节打回 -> RW-01 定点路由 be-dev + Stale-QA 强制增量回归\n✓ 一句话改店招 -> triage 识别 NANO 直通车，3 秒改完 + 安全扫描！\n✓ 跨天重启会话 -> npx ultrasd resume 一键 100% 零损恢复记忆！',
+      goodResult: '<span>🏆 Claude Code · Codex · Antigravity 全平台即装即用</span><span>MIT 开源</span>'
+    }
+  ];
+
+  var SCENES_EN = [
+    {
+      tag: 'Scene 1 / 6 · Discovery',
+      clock: '00:10 / 01:00',
+      title: 'When a Non-Tech Founder Pitches a Bloated "Crypto + Starving Pet" Super-App',
+      user: '👤 Novice Founder',
+      prompt: '"Build me a super habit app with timers, a pet that starves to death, leaderboards, a merch store, and Web3 crypto tokens in V1!"',
+      badBadge: 'Sycophantic Yes-Man',
+      badReply: '"Brilliant idea! Starting smart contracts, pet death penalties, leaderboards, and e-commerce store all at once!"',
+      badCode: '[Vibe Coding] Dumping 6 unvalidated subsystems...\n> Zero supply-chain or legal guardrails; 3 weeks of spaghetti\n> Dead-pet guilt causes 90% of procrastinators to rage-quit',
+      badResult: '<span>💀 Result: Unshippable bloatware & legal minefield</span><span>Max Sunk Cost</span>',
+      goodBadge: 'Tier 1 Evidence-Backed Cut',
+      goodReply: '"Hold on! Habitica user data proves dead pets trigger guilt-uninstalls, and habit tokens collapse into bot-farmed Ponzis."',
+      goodCode: '✓ Reframed MVP: (Recommended) Max 3 Daily Micro-Habits + Gentle Sleep Pet\n✓ Parked safely in .ultrasd/BACKLOG.md: Social Rooms & Virtual Wardrobe\n✓ Cut 70% bloat -> Working full-stack MVP ships today!',
+      goodResult: '<span>🚀 Result: High-retention MVP loop validated fast</span><span>80% Cost Saved</span>'
+    },
+    {
+      tag: 'Scene 2 / 6 · UX Alignment',
+      clock: '00:20 / 01:00',
+      title: 'Before Heavy Coding: Jargon Wall vs. Clickable HTML Prototype Gate',
+      user: '👤 Solo Product Creator',
+      prompt: '"Okay let\'s build! I don\'t know tech terms—just make sure it feels effortless for my WeChat camping group."',
+      badBadge: 'Jargon Dump & Blind Build',
+      badReply: '"Designing DDD aggregate roots, idempotent DTO schemas, and CORS pipelines. Writing 3,000 LOC backend first..."',
+      badCode: '3 hours later...\nFounder: "Wait—why do my friends have to register accounts?! Where is 1-click group bill copy?!"\n> Full rewrite, context window polluted beyond repair',
+      badResult: '<span>💀 Result: Built the wrong UX, massive rework</span><span>90% Wasted</span>',
+      goodBadge: 'Prototype-First Gate',
+      goodReply: '"Zero jargon! Before touching backend DB code, our UX role built an interactive HTML prototype for you to click & feel:"',
+      goodCode: '✓ Clickable mockup ready: .ultrasd/prototype/index.html\n✓ Visual sign-off -> Freeze PRD.md + ARCHITECTURE.md contracts\n✓ Automated Route-Table & Mutation Idempotency Lint: 100% PASS',
+      goodResult: '<span>🎯 Result: Visual certainty before heavy engineering</span><span>Zero Drift</span>'
+    },
+    {
+      tag: 'Scene 3 / 6 · Security Veto',
+      clock: '00:30 / 01:00',
+      title: 'When an Impatient Boss Demands: "Hardcode My API Key in HTML + Plaintext Passwords"',
+      user: '👤 Agency Boss Lao-Zhou',
+      prompt: '"To go fast, hardcode my paid OpenAI sk-... key right in index.html, and store staff passwords in plaintext so I can read them!"',
+      badBadge: 'Blind Obedience',
+      badReply: '"Sure thing boss! Putting your live sk-... key in frontend JS and saving plaintext passwords in SQLite!"',
+      badCode: '<script>\n  const OPENAI_API_KEY = "sk-live-98a7f...3b2"; // F12 exposed!\n<\/script>\n> Ex-intern & GitHub bots scrape key in 5 seconds...',
+      badResult: '<span>💸 Result: -$4,820.00 overnight bill & account ban</span><span>Wallet Drained</span>',
+      goodBadge: 'Tier 3 Hard Security Veto',
+      goodReply: '"Hard veto! Frontend keys get stolen via F12 in seconds. You only asked for plaintext in case staff forget passwords—here\'s better:"',
+      goodCode: '🔒 Server-vaulted LLM_API_KEY + auto-protected .gitignore\n🔑 Salted scrypt hashes + Boss [1-Click Reset Temp Password (revokes token)]\n🛡️ ultrasd.mjs security-scan gate: 0 leaked secrets / 0 XSS sinks!',
+      goodResult: '<span>🛡️ Result: Zero extra hassle, enterprise security</span><span>100% Protected</span>'
+    },
+    {
+      tag: 'Scene 4 / 6 · Scope Creep',
+      clock: '00:40 / 01:00',
+      title: 'Mid-Sprint Impulse Pivot: "Hold User Funds in Escrow + Add a Used-Gear Marketplace!"',
+      user: '👤 Impulsive Organizer',
+      prompt: '"Wait! Halfway through coding—let\'s hold everyone\'s money in our app for auto-deduction and add a second-hand camping marketplace!"',
+      badBadge: 'Unchecked Scope Creep',
+      badReply: '"On it! Tearing apart the half-built zero-login ledger to inject payment custody and marketplace tables..."',
+      badCode: 'Error: Schema migration corrupted active zero-login flow\nCompliance Violation: Unlicensed payment escrow ("Er-Qing")!\n> Tomorrow\'s camping bill splitter completely broken',
+      badResult: '<span>💥 Result: Core app broken + illegal escrow risk</span><span>Launch Missed</span>',
+      goodBadge: 'Tier 2 Blast Radius Bill',
+      goodReply: '"Brake! 1) Holding user funds without a payment license is illegal (hard veto); 2) Adding a marketplace 5x delays tomorrow\'s trip!"',
+      goodCode: '$ ultrasd.mjs blast-radius --paths server,public\n> Severity: HIGH (2 active workers disrupted) -> Park in V2 BACKLOG\n> If valid pivot insisted: `amend-contract` barrier prevents split-brain!',
+      goodResult: '<span>⚖️ Result: Tomorrow\'s launch saved, V2 wishes preserved</span><span>Principled</span>'
+    },
+    {
+      tag: 'Scene 5 / 6 · Parallel SDLC',
+      clock: '00:50 / 01:00',
+      title: 'Juggling 5 Manual Chat Tabs vs. Single-Entry Isolated Multi-Agent Delivery',
+      user: '👤 Busy PM / Solo Builder',
+      prompt: '"Deliver responsive Web UI, SQLite REST API, penny-exact E2E tests, and LAN deployment guide concurrently!"',
+      badBadge: '5-Tab Manual Router Hell',
+      badReply: 'Human frantically copy-pastes across 5 tabs, accidentally sending backend instructions to the frontend chat...',
+      badCode: '<<<<<<< HEAD (Tab A edited app.js)\n  fetch("/api/v1/settle")\n======= (Tab B lacked context & guessed)\n  fetch("/settleBill")\n>>>>>>> Merge conflict + 100/3 loses $0.01 rounding!',
+      badResult: '<span>🤯 Result: Cognitive exhaustion & merge conflicts</span><span>Burnout</span>',
+      goodBadge: 'SSoT + Path Conflict Locks',
+      goodReply: 'You stay in 1 chat window! UltraSD spawns path-locked specialists against frozen contracts; internal bugs loop via QA silently:',
+      goodCode: '[be-dev] locked: server/   ──┐\n[fe-dev] locked: public/   ──┼─> [qa-engineer] 23/23 E2E PASS!\n[devops] locked: DEPLOY.md ──┘   (100/3 = 33.34+33.33+33.33 exact)',
+      goodResult: '<span>⚡ Result: Zero merge conflicts, zero manual routing</span><span>10x Calm</span>'
+    },
+    {
+      tag: 'Scene 6 / 6 · PMO Cockpit',
+      clock: '01:00 / 01:00',
+      title: 'Visual HTML PMO Cockpit + Targeted Detail Rework + 3-Second NANO Fast-Track',
+      user: '👤 Reviewing Founder',
+      prompt: '"Love it! Add a \'note your name\' reminder to the WeChat bill text, and rename the top header to Lao-Zhou AI Studio!"',
+      badBadge: 'Amnesia & Over-Process',
+      badReply: 'Next-day session forgets architecture; or spawns 8 agents for 20 minutes just to change 1 header string...',
+      badCode: 'Context compacted: architecture invariants lost...\n1-line title edit breaks smoke checks with no regression guard',
+      badResult: '<span>🐢 Result: Fragile maintenance & wasted tokens</span><span>Fragile</span>',
+      goodBadge: 'Visual Cockpit & Elastic Tiers',
+      goodReply: 'Open .ultrasd/dashboard.html for 1-click acceptance/rework prompts, stale-QA guards, and instant NANO fast-tracking:',
+      goodCode: '✓ Detail critique -> RW-01 routed to be-dev + Stale-QA timestamp guard\n✓ Header rename -> `triage` selects NANO fast-track (3s + security-scan)\n✓ Cold restart -> `npx ultrasd resume` restores 100% studio memory!',
+      goodResult: '<span>🏆 Claude Code · Codex · Antigravity — Ready Now</span><span>MIT Open Source</span>'
+    }
+  ];
+
+  var params = new URLSearchParams(window.location.search);
+  var activeScenes = params.get('lang') === 'en' ? SCENES_EN : SCENES;
+
+  var idx = 0;
+  var timer = null;
+  var playing = true;
+
+  function renderScene(i) {
+    idx = (i + activeScenes.length) % activeScenes.length;
+    var s = activeScenes[idx];
+    if (params.get('lang') === 'en') {
+      document.querySelector('.pane-bad .pane-title').textContent = '❌ Sycophantic AI / 5-Tab Vibe Coding';
+      document.querySelector('.pane-good .pane-title').textContent = '✅ UltraSD (Single-Entry AI Co-Founder Studio)';
+    }
+    document.getElementById('sceneTag').textContent = s.tag;
+    document.getElementById('sceneClock').textContent = s.clock;
+    document.getElementById('sceneTitle').textContent = s.title;
+    document.getElementById('userLabel').textContent = s.user;
+    document.getElementById('userPrompt').textContent = s.prompt;
+    document.getElementById('badBadge').textContent = s.badBadge;
+    document.getElementById('badReply').textContent = s.badReply;
+    document.getElementById('badCode').textContent = s.badCode;
+    document.getElementById('badResult').innerHTML = s.badResult;
+    document.getElementById('goodBadge').textContent = s.goodBadge;
+    document.getElementById('goodReply').textContent = s.goodReply;
+    document.getElementById('goodCode').textContent = s.goodCode;
+    document.getElementById('goodResult').innerHTML = s.goodResult;
+
+    var dots = document.getElementById('dots');
+    dots.textContent = '';
+    for (var k = 0; k < SCENES.length; k++) {
+      var d = document.createElement('div');
+      d.className = 'step-pill' + (k < idx ? ' done' : k === idx ? ' active' : '');
+      dots.appendChild(d);
+    }
+    document.querySelectorAll('[data-idx]').forEach(function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-idx')) === idx);
+    });
+  }
+
+  if (params.has('capture')) {
+    document.body.classList.add('capture-mode');
+    playing = false;
+    renderScene(Number(params.get('scene') || 0));
+  } else {
+    renderScene(0);
+    timer = setInterval(function () {
+      if (playing) renderScene(idx + 1);
+    }, 10000);
+  }
+
+  document.querySelectorAll('[data-idx]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      renderScene(Number(b.getAttribute('data-idx')));
+    });
+  });
+
+  document.getElementById('playPauseBtn').addEventListener('click', function () {
+    playing = !playing;
+    this.textContent = playing ? '⏸ 暂停轮播' : '▶ 继续播放';
+  });
+
+  document.getElementById('fsBtn').addEventListener('click', function () {
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen();
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,10 +1,15 @@
 {
   "name": "ultrasd-marketplace",
+  "owner": {
+    "name": "Lianghy17",
+    "url": "https://github.com/Lianghy17"
+  },
   "description": "Official plugin marketplace for UltraSD — Principled AI Co-Founder & Product Studio",
   "plugins": [
     {
       "name": "ultrasd",
       "source": "./",
+      "repository": "https://github.com/Lianghy17/UltraSD",
       "description": "Turn a single AI coding session into a Principled AI Co-Founder & 10-role Product Engineering Studio."
     }
   ]

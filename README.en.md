@@ -8,6 +8,7 @@
 
 **Turn a Single AI Coding Chat into a Principled AI Co-Founder & 10-Role Autonomous Software Engineering Studio**
 
+[![CI](https://github.com/Lianghy17/UltraSD/actions/workflows/ci.yml/badge.svg)](https://github.com/Lianghy17/UltraSD/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-6366f1.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-8b5cf6.svg)](./package.json)
@@ -15,6 +16,12 @@
 [![RSI Evolved](https://img.shields.io/badge/RSI%20Benchmarks-3%2F3%20Apps%20%C2%B7%20100%25%20Tests%20Pass-f59e0b.svg)](./docs/RSI_EVOLUTION_REPORT.md)
 
 **[简体中文](./README.md)** | **English**
+
+<br />
+
+<img src="./assets/vs-comparison-demo.en.gif" alt="Sycophantic AI vs UltraSD Principled AI Co-Founder 6-Scene Split-Screen Demo" width="100%" />
+
+<sub>🎬 6-Scene Split-Screen Reel: Sycophantic AI / 5-Tab Chaos vs. UltraSD Single-Entry AI Co-Founder (also playable interactively at <a href="./assets/promo-60s-player.html"><code>assets/promo-60s-player.html?lang=en</code></a>)</sub>
 
 </div>
 
@@ -50,22 +57,26 @@ LLMs have driven the marginal cost of *generating code* near zero—yet building
 
 ## 🚀 Quick Install (Zero Dependencies, Node.js >= 18)
 
-### Option 1: Install Globally Across Claude Code, Codex & Antigravity
+### Option 1: One-Line Global Install Across Claude Code, Codex & Antigravity
 ```bash
-git clone https://github.com/ultrasd/UltraSD.git
-cd UltraSD
-node bin/ultrasd-cli.mjs install --global --host all
-node bin/ultrasd-cli.mjs doctor
+# Direct one-liner from GitHub (works immediately once repo is public)
+npx github:Lianghy17/UltraSD install --global --host all
+
+# Or via npm registry
+npx ultrasd install --global --host all
+npx ultrasd doctor
 ```
 
-### Option 2: Install into a Single Project Workspace
+### Option 2: Clone or Install into a Single Project Workspace
 ```bash
+git clone https://github.com/Lianghy17/UltraSD.git
+cd UltraSD
 node bin/ultrasd-cli.mjs install --target /path/to/your-project
 ```
 
 ### Option 3: Native Ecosystem Installers
-- **Universal Agent Skills CLI (`skills.sh`)**: `npx skills add ultrasd/UltraSD`
-- **Claude Code Plugin Marketplace**: `/plugin marketplace add ultrasd/UltraSD`
+- **Universal Agent Skills CLI (`skills.sh`)**: `npx skills add Lianghy17/UltraSD`
+- **Claude Code Plugin Marketplace**: `/plugin marketplace add Lianghy17/UltraSD`
 - **Google Antigravity Plugin**: Ships with root [`plugin.json`](./plugin.json) for direct discovery under `.agents/plugins/`.
 
 ---

@@ -31,7 +31,7 @@ Usage:
   npx ultrasd security-scan [--project <dir>]
   npx ultrasd triage --request "<UserPrompt>"
 
-Docs & Cases: https://github.com/ultrasd/UltraSD
+Docs & Cases: https://github.com/Lianghy17/UltraSD
 `.trim());
 }
 

@@ -8,6 +8,7 @@
 
 **把单一聊天窗口，升级为“有骨气的 AI 联合创始人 + 10 角色全建制软件工程工作室”**
 
+[![CI](https://github.com/Lianghy17/UltraSD/actions/workflows/ci.yml/badge.svg)](https://github.com/Lianghy17/UltraSD/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-6366f1.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-8b5cf6.svg)](./package.json)
@@ -15,6 +16,12 @@
 [![RSI Evolved](https://img.shields.io/badge/RSI%20Benchmarks-3%2F3%20Apps%20%C2%B7%20100%25%20Tests%20Pass-f59e0b.svg)](./docs/RSI_EVOLUTION_REPORT.md)
 
 **简体中文** | **[English](./README.en.md)**
+
+<br />
+
+<img src="./assets/vs-comparison-demo.gif" alt="普通讨好型 AI vs UltraSD 有骨气的 AI 联合创始人六幕对比暴击" width="100%" />
+
+<sub>🎬 6 幕动态实录：普通讨好型 AI / 多开窗口串台 vs. UltraSD 单入口 AI 联合创始人（亦可打开 <a href="./assets/promo-60s-player.html"><code>assets/promo-60s-player.html</code></a> 体验 60 秒交互式路演播放器）</sub>
 
 </div>
 
@@ -74,22 +81,26 @@
 
 仅需本机装有 `Node.js >= 18`（**零第三方 npm 依赖**，Windows / macOS / Linux 开箱即用）：
 
-### 方式一：一键全局安装到本机所有智能体（推荐）
+### 方式一：一行 `npx` 全局安装到本机所有智能体（推荐，无需手动克隆）
 ```bash
-git clone https://github.com/ultrasd/UltraSD.git
-cd UltraSD
-node bin/ultrasd-cli.mjs install --global --host all
-```
-*(自动同步安装至 Claude Code `~/.claude/skills/ultrasd`、Codex `~/.codex/skills/ultrasd` 与 Antigravity `~/.gemini/config/skills/ultrasd`；运行 `node bin/ultrasd-cli.mjs doctor` 可随时体检环境。)*
+# 直接从 GitHub 一键全局安装（仓库公开即生效）
+npx github:Lianghy17/UltraSD install --global --host all
 
-### 方式二：仅安装到某个具体项目工作区
+# 或通过 npm 官方包名安装（npm 发布后生效）
+npx ultrasd install --global --host all
+```
+*(自动同步安装至 Claude Code `~/.claude/skills/ultrasd`、Codex `~/.codex/skills/ultrasd` 与 Antigravity `~/.gemini/config/skills/ultrasd`；运行 `npx github:Lianghy17/UltraSD doctor` 可随时体检环境。)*
+
+### 方式二：克隆源码或仅安装到某个具体项目工作区
 ```bash
+git clone https://github.com/Lianghy17/UltraSD.git
+cd UltraSD
 node bin/ultrasd-cli.mjs install --target /path/to/your-app
 ```
 
 ### 方式三：通过生态原生插件/Skill 管理器安装
-- **Agent Skills CLI (`skills.sh`)**：`npx skills add ultrasd/UltraSD`
-- **Claude Code 插件市场**：`/plugin marketplace add ultrasd/UltraSD`
+- **Agent Skills CLI (`skills.sh`)**：`npx skills add Lianghy17/UltraSD`
+- **Claude Code 插件市场**：`/plugin marketplace add Lianghy17/UltraSD`
 - **Google Antigravity 插件**：原生内置根目录 [`plugin.json`](./plugin.json)，直接挂载或放入 `.agents/plugins/` 自动识别。
 
 ---

@@ -2,6 +2,18 @@
   "name": "ultrasd",
   "version": "1.1.0",
   "description": "Principled AI Co-Founder & Full-Lifecycle Product Development Studio Skill for Claude Code, OpenAI Codex, and Google Antigravity.",
+  "author": {
+    "name": "Lianghy17",
+    "url": "https://github.com/Lianghy17"
+  },
+  "homepage": "https://github.com/Lianghy17/UltraSD#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lianghy17/UltraSD.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lianghy17/UltraSD/issues"
+  },
   "type": "module",
   "license": "MIT",
   "keywords": [
