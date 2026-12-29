@@ -28,7 +28,8 @@ jobs:
           node --test tests/ultrasde-cli.test.mjs
           node bin/ultrasde-cli.mjs doctor
 
-      - name: Publish package with npm provenance
+      - name: Publish package with npm provenance (when NPM_TOKEN is configured)
+        if: ${{ env.NODE_AUTH_TOKEN != '' }}
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
