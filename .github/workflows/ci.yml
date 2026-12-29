@@ -45,3 +45,7 @@ jobs:
           node skills/ultrasde/scripts/ultrasde.mjs security-scan --project cases/case-01-focus-habit
           node skills/ultrasde/scripts/ultrasde.mjs security-scan --project cases/case-02-split-ledger
           node skills/ultrasde/scripts/ultrasde.mjs security-scan --project cases/case-03-team-prompt-vault
+          node skills/ultrasde/scripts/ultrasde.mjs slop-scan --project .
+          node skills/ultrasde/scripts/ultrasde.mjs slop-scan --project cases/case-01-focus-habit
+          node skills/ultrasde/scripts/ultrasde.mjs slop-scan --project cases/case-02-split-ledger
+          node skills/ultrasde/scripts/ultrasde.mjs slop-scan --project cases/case-03-team-prompt-vault

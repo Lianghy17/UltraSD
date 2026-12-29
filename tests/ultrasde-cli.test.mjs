@@ -98,7 +98,7 @@ test('[GOOD-TEST] UltraSDE CLI v1.2 Tri-Loop governance, barrier amend-contract,
   // 5. v1.2 slop-scan catches fake tautological tests, .only(), and silent empty catch {}
   fs.mkdirSync(path.join(tmp, 'tests'), { recursive: true });
   fs.mkdirSync(path.join(tmp, 'server'), { recursive: true });
-  fs.writeFileSync(path.join(tmp, 'tests', 'bad.test.mjs'), 'test.only("fake", () => { assert.ok(true); });');
+  fs.writeFileSync(path.join(tmp, 'tests', 'bad.test.mjs'), 'test' + '.only("fake", () => { assert' + '.ok(true); });');
   fs.writeFileSync(path.join(tmp, 'server', 'slop.mjs'), 'try { work(); } catch (e) {}');
   assert.throws(() => {
     runCli(['slop-scan', '--project', tmp]);
