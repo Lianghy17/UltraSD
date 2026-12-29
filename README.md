@@ -13,7 +13,7 @@
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-6366f1.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-8b5cf6.svg)](./package.json)
 [![Hosts](https://img.shields.io/badge/Hosts-Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-0ea5e9.svg)](./skills/ultrasde/references/host-adapters.md)
-[![RSI Evolved](https://img.shields.io/badge/RSI%20Benchmarks-3%2F3%20Apps%20%C2%B7%20100%25%20Tests%20Pass-f59e0b.svg)](./docs/RSI_EVOLUTION_REPORT.md)
+[![RSI Evolved](https://img.shields.io/badge/RSI%20Benchmarks-4%20Rounds%20%C2%B7%20100%25%20Tests%20Pass-f59e0b.svg)](./docs/RSI_EVOLUTION_REPORT.md)
 
 **简体中文** | **[English](./README.en.md)**
 
@@ -116,6 +116,8 @@ node bin/ultrasde-cli.mjs install --target /path/to/your-app
    > *“把进度看盘发我看看。整体验收满意，但选片页右上角的导出按钮提示不够明显，帮我单独返工调一下这个细节。”*
 3. **一句话极速微改（自动识别 `NANO` 等级，秒级直通不空转）**
    > *“把首页顶部的招牌名字改成《光影交付馆》。”* —— 系统自动走 `NANO` 极速通道改完并跑完安全扫描，绝不拉 10 个角色开会浪费你的时间与 Token！
+4. **用快过期的闲置订阅 Token 给项目“深度体检与十倍提速”（`v1.2` 新增 `Loop C: EVOLUTION`）**
+   > *“我今天订阅额度还剩不少，帮项目启动深度体检：清理 AI 垃圾代码和假单测、猎取省钱提速点！”* —— 自动执行**“实测基线数据（无数据不猜想）→ 发现者排查 + 独立证伪官（`falsifier`）挑刺反驳 → 低风险净收益汇总成一页大白话账单（涉账单/鉴权改动必先请示你）”**，彻底告别被几十个晦涩重构 PR 轰炸！
 
 ---
 
@@ -163,6 +165,7 @@ flowchart LR
 4. **并发防脑裂契约修订屏障（Barrier-Safe `amend-contract`）**：当后台有 `in_progress` 编码子代理运行时，禁止原地篡改契约，彻底消灭新旧契约混读竞态。
 5. **返工陈旧测试报告守卫（Stale QA Guard）**：任何 `rework` 局部返工后，若 `QA_REPORT.md` 时间戳早于返工时间，硬性阻断回到 `ACCEPTANCE`。
 6. **零信任静态安全红线扫描（`security-scan`）**：自动扫描客户端硬编码密钥（`sk-*` / `API_KEY`）、`innerHTML` XSS 注入点及 `.env` 漏配 `.gitignore` 隐患。
+7. **闲置 Token 反腐败与独立证伪门禁（`slop-scan` & `evolve`，`v1.2` 新增）**：机械拦截恒真假单测（`assert.ok(true)`）、遗留 `.only`/`.skip` 与静默空 `catch {}`；性能优化强制校验改前/改后实测数据与独立 `falsifier` 证伪结论，触及账单/鉴权/删数据自动挂起等人工批准。
 
 ---
 

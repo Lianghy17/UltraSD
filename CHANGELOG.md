@@ -2,6 +2,13 @@
 
 All notable changes to **UltraSDE** are documented in this file.
 
+## [1.2.0] - 2026-12-29 — RSI Iteration 4 (Loop C: Spare-Token Evolution & Anti-Slop Hygiene)
+### Added
+- **Tri-Loop Architecture (`Loop C: Token-Driven Evolution`)**: New [`token-evolution-loop.md`](./skills/ultrasde/references/token-evolution-loop.md) playbook and Role #11 **`falsifier` (Independent Adversarial Verifier)** allowing PMs & OPCs to turn spare subscription tokens into verified post-release quality without 30-PR review fatigue.
+- **`slop-scan` CLI Gate**: Deterministically catches fake tautological unit tests (`assert.ok(true)`), test files with zero assertions, leftover `.only`/`.skip` focus traps, and silent error-swallowing `catch {}` blocks while ignoring `node_modules`/`.agents`/`.claude`.
+- **`evolve` CLI Gate & Ledger (`.ultrasde/EVOLUTION_LOG.md`)**: Mechanically enforces **Baseline-First metrics** (`--before` / `--after`), **Independent `falsifier` verdicts**, and **Sensitive-Domain HITL locks** (blocking unapproved billing, auth, migration, or data-deletion changes).
+- **10x Test & CLI Wrapper Acceleration**: Exported in-process `runEngineCli` eliminating double Node V8 process spawns in `bin/ultrasde-cli.mjs` and cutting `tests/ultrasde-cli.test.mjs` runtime by >8x.
+
 ## [1.1.0] - 2026-12-29 — Open-Source Flagship Release
 ### Added
 - **Interactive Visual HTML PMO Cockpit (`.ultrasde/dashboard.html`)**: Automatically generated alongside `DASHBOARD.md`, featuring a 7-stage visual lifecycle stepper, filterable WBS lock board, color-coded Co-Founder Governance timeline, V2 Wish Pool cards, and a **1-Click Founder Prompt Builder** for milestone sign-off and detail rework.

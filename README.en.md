@@ -13,7 +13,7 @@
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-6366f1.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-8b5cf6.svg)](./package.json)
 [![Hosts](https://img.shields.io/badge/Hosts-Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-0ea5e9.svg)](./skills/ultrasde/references/host-adapters.md)
-[![RSI Evolved](https://img.shields.io/badge/RSI%20Benchmarks-3%2F3%20Apps%20%C2%B7%20100%25%20Tests%20Pass-f59e0b.svg)](./docs/RSI_EVOLUTION_REPORT.md)
+[![RSI Evolved](https://img.shields.io/badge/RSI%20Benchmarks-4%20Rounds%20%C2%B7%20100%25%20Tests%20Pass-f59e0b.svg)](./docs/RSI_EVOLUTION_REPORT.md)
 
 **[简体中文](./README.md)** | **English**
 
@@ -50,7 +50,8 @@ LLMs have driven the marginal cost of *generating code* near zero—yet building
 - 🔍 **Discovery Loop ("Build the Right Thing")**: `market-intel` live research → `pm` + `red-team` adversarial review → `ux-prototyper` clickable HTML mockup confirmation *before* heavy backend work begins.
 - ⚙️ **Delivery Loop ("Build It Right")**: Single-authority frozen contracts (`PRD.md` + `ARCHITECTURE.md`) → conflict-locked parallel `be-dev` & `fe-dev` implementation → independent `qa-engineer` E2E tests + static `security-scan` → `devops-release` smoke check & deployment guide.
 - 🧭 **Interactive Visual HTML Cockpit (`.ultrasde/dashboard.html`)**: Self-contained browser dashboard with a 7-stage lifecycle stepper, WBS lock board, Governance Timeline, and a **1-Click Founder Prompt Builder** for global milestone sign-off or targeted detail rework (`rework`).
-- ⚡ **Elastic Complexity Triage (`NANO` | `MINOR` | `STANDARD` | `GREENFIELD`)**: A 1-line brand title tweak takes the `NANO` fast-track in seconds instead of spawning 10 agents.
+- ⚡ **Elastic Complexity Triage (`NANO` | `MINOR` | `STANDARD` | `GREENFIELD` | `EVOLUTION`)**: A 1-line brand title tweak takes the `NANO` fast-track in seconds instead of spawning 10 agents.
+- 🔥 **Loop C: Spare-Token Evolution & Anti-Slop Hygiene (`v1.2`)**: Convert unused subscription tokens into verified codebase compounding via `slop-scan` (catches fake tautological tests & silent `catch {}`), **Finder + Independent `falsifier` adversarial verification**, **Baseline-First metrics (`evolve`)**, and Sensitive-Domain HITL locks—delivered as a single plain-language bill instead of 25 noisy PRs.
 - 💾 **Zero-Loss Cold-Start Recovery**: `npx ultrasde resume` reconstructs full project state from `.ultrasde/` across session restarts or context compaction.
 
 ---

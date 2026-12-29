@@ -1,26 +1,25 @@
 #!/usr/bin/env node
 /**
- * UltraSDE Unified Public CLI (`npx ultrasde <command>`)
- * Bridges cross-host skill installation (`install`, `doctor`) and project studio commands
- * (`init`, `resume`, `dashboard`, `triage`, `phase`, `blast-radius`, `amend-contract`, `rework`, `security-scan`, `fast-track`).
+ * UltraSDE Unified Public CLI (`npx ultrasde <command>`) — v1.2.0
+ * Direct in-process ESM dispatch to `runEngineCli` (eliminates redundant double Node V8 spawn latency).
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runEngineCli } from '../skills/ultrasde/scripts/ultrasde.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const INSTALL_SCRIPT = path.join(ROOT, 'skills', 'ultrasde', 'scripts', 'install.mjs');
-const ENGINE_SCRIPT = path.join(ROOT, 'skills', 'ultrasde', 'scripts', 'ultrasde.mjs');
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
 
 function printHelp() {
   console.log(`
-UltraSDE v1.1.0 — Principled AI Co-Founder & Full-Lifecycle Product Studio
+UltraSDE v1.2.0 — Principled AI Co-Founder & Full-Lifecycle Product Studio
 
 Usage:
   npx ultrasde install [--global] [--target <dir>] [--host all|claude|codex|antigravity]
@@ -29,6 +28,8 @@ Usage:
   npx ultrasde resume [--project <dir>]
   npx ultrasde dashboard [--project <dir>]
   npx ultrasde security-scan [--project <dir>]
+  npx ultrasde slop-scan [--project <dir>]
+  npx ultrasde evolve --project <dir> --category <SLOP_CLEANUP|PERF_WIN|COST_SAVE|TEST_HARDEN|CI_WIN> --summary "..." --before "..." --after "..." --falsifier "..."
   npx ultrasde triage --request "<UserPrompt>"
 
 Docs & Cases: https://github.com/Lianghy17/UltraSDE
@@ -49,6 +50,7 @@ if (cmd === 'doctor') {
   const home = os.homedir();
   const report = {
     ok: true,
+    version: '1.2.0',
     nodeVersion: process.version,
     platform: process.platform,
     detectedHostDirs: {
@@ -70,5 +72,4 @@ if (cmd === 'doctor') {
   process.exit(0);
 }
 
-const res = spawnSync(process.execPath, [ENGINE_SCRIPT, ...argv], { stdio: 'inherit' });
-process.exit(res.status ?? 0);
+runEngineCli(argv);

@@ -9,6 +9,7 @@
  * - v0.2.0 (RSI-1 FocusPet): Single-authority contract idempotency lint, parallel DevOps/QA gate fix, `blast-radius`, `rework`.
  * - v0.3.0 (RSI-2 SplitSnap): Categorized security/financial compliance redlines, compound multi-intent splitting, prose-vs-table route lint, stale-QA guard, static `security-scan`, `fast-track`.
  * - v1.1.0 (Open-Source Release): Dual-format PMO Cockpit (`.ultrasde/DASHBOARD.md` + self-contained interactive visual HTML cockpit `.ultrasde/dashboard.html` with 1-click founder prompt builder) & `npx ultrasde` unified CLI.
+ * - v1.2.0 (RSI-4 Token-Driven Evolution): Tri-Loop Loop C (`EVOLUTION` triage, `slop-scan` LLM slop & fake-test detector, `evolve` CLI enforcing Baseline-First metrics + Independent `falsifier` verification + Sensitive-Domain HITL lock, `IGNORED_SCAN_DIRS` 100x traversal guard, and in-process `runEngineCli` zero-double-spawn execution).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,8 +29,22 @@ const VALID_PHASES = [
   'RELEASED'
 ];
 
-const VALID_TIERS = ['NANO', 'MINOR', 'STANDARD', 'GREENFIELD'];
+const VALID_TIERS = ['NANO', 'MINOR', 'STANDARD', 'GREENFIELD', 'EVOLUTION'];
 const CODING_ROLES = new Set(['be-dev', 'fe-dev', 'architect-security', 'ux-prototyper']);
+const IGNORED_SCAN_DIRS = new Set([
+  'node_modules',
+  '.git',
+  '.ultrasde',
+  '.ultrasd',
+  '.agents',
+  '.claude',
+  '.claude-plugin',
+  'dist',
+  'build',
+  'coverage',
+  '.next'
+]);
+const VALID_EVOLVE_CATEGORIES = new Set(['SLOP_CLEANUP', 'PERF_WIN', 'COST_SAVE', 'TEST_HARDEN', 'CI_WIN']);
 
 const REDLINE_RULES = [
   {
@@ -157,7 +172,7 @@ function cmdInit(args) {
   }
 
   const state = {
-    version: '1.1.0',
+    version: '1.2.0',
     projectName: name,
     tier,
     phase: tier === 'NANO' || tier === 'MINOR' ? 'DELIVERY' : 'DISCOVERY',
@@ -166,6 +181,7 @@ function cmdInit(args) {
     reworkCount: 0,
     lastReworkAt: null,
     fastTrackEdits: 0,
+    evolutionWins: [],
     tasks: [],
     decisions: [],
     backlogCount: 0,
@@ -178,6 +194,7 @@ function cmdInit(args) {
   const filesToSeed = [
     ['MARKET_INTEL.md', `# Market, Competitor & Open-Source Intelligence — ${name}\n\n> Updated continuously by \`market-intel\`.\n`],
     ['DECISION_LOG.md', `# Co-Founder Governance & Decision Log — ${name}\n\n| Time | Type | Summary | Outcome |\n| :--- | :--- | :--- | :--- |\n`],
+    ['EVOLUTION_LOG.md', `# Loop C Token-Driven Evolution & Anti-Slop Ledger — ${name}\n\n| Time | Category | Risk | Before -> After | Falsifier Verdict | Summary |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n`],
     ['BACKLOG.md', `# V2 Wish Pool & Deferred Scope (Anti-Bloat Backlog) — ${name}\n\n`],
     ['contracts/PRD.md', readTemplate('PRD.md', vars)],
     ['contracts/ARCHITECTURE.md', readTemplate('ARCHITECTURE.md', vars)],
@@ -223,10 +240,15 @@ function cmdTriage(args) {
   // v1.0 expanded colloquial novice NANO vocabulary (e.g., 招牌, 店招, 名字, 名称, 标语, 颜色, 按钮)
   const nanoKeywords =
     /(按钮|文案|颜色|字号|标题|副标题|文字|标语|提示语|招牌|店招|名字|名称|称呼|图标|logo|typo|copy|color|label).*(改成|改叫|改为|换成|调大|调小|调成|修改)/i;
+  const evolutionKeywords =
+    /((闲置|剩余|多出|用不完).*(token|额度))|((token|额度).*(优化|体检|清理|提速|瘦身))|slop\s*audit|垃圾代码|深度体检|性能猎取|10倍性能|省钱.*提速|清理.*(无用|垃圾|不稳定).*测试/i;
   const greenfieldKeywords = /(我想做|开发一个|做一个|帮我搭|搭个|从零|新项目|平台|系统|app|saas|工具|网关|助手)/i;
   const reworkKeywords = /(验收|细节|这里不对|返工|微调|局部)/i;
 
-  if (!triggeredRedline && !isCompoundRequest && nanoKeywords.test(req) && req.length < 90) {
+  if (!triggeredRedline && evolutionKeywords.test(req)) {
+    tier = 'EVOLUTION';
+    recommendedRoles = ['falsifier', 'qa-engineer', 'architect-security', 'be-dev', 'fe-dev'];
+  } else if (!triggeredRedline && !isCompoundRequest && nanoKeywords.test(req) && req.length < 90) {
     tier = 'NANO';
     recommendedRoles = ['fe-dev'];
   } else if (!triggeredRedline && !isCompoundRequest && reworkKeywords.test(req) && req.length < 130) {
@@ -319,6 +341,7 @@ function scanDirectoryFiles(dir, exts) {
   const results = [];
   if (!fs.existsSync(dir)) return results;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (IGNORED_SCAN_DIRS.has(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...scanDirectoryFiles(full, exts));
@@ -327,6 +350,142 @@ function scanDirectoryFiles(dir, exts) {
     }
   }
   return results;
+}
+
+function runSlopScan(projectDir) {
+  const findings = [];
+  const allJsFiles = scanDirectoryFiles(projectDir, ['.js', '.mjs', '.ts', '.tsx']);
+
+  for (const fp of allJsFiles) {
+    const rel = path.relative(projectDir, fp);
+    const content = fs.readFileSync(fp, 'utf8');
+    const isTestFile = /(?:^|[\\/])tests?[\\/]/i.test(rel) || /\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(rel);
+
+    if (isTestFile) {
+      if (/\b(?:test|it|describe)\.(?:only|skip)\s*\(/.test(content)) {
+        findings.push({
+          severity: 'HIGH',
+          file: rel,
+          rule: 'LEFTOVER_TEST_FOCUS_OR_SKIP',
+          detail: 'Committed .only() or .skip() modifier weakens regression coverage.'
+        });
+      }
+      if (
+        /\bassert\.(?:ok|strictEqual|equal)\(\s*(?:true|1\s*,\s*1|['"]a['"]\s*,\s*['"]a['"])\s*\)/.test(content) ||
+        /\bexpect\(\s*true\s*\)\.toBe\(\s*true\s*\)/.test(content)
+      ) {
+        findings.push({
+          severity: 'HIGH',
+          file: rel,
+          rule: 'FAKE_TAUTOLOGICAL_TEST',
+          detail: 'Tautological assertion (e.g. assert.ok(true)) can never fail — classic LLM slop test.'
+        });
+      }
+      if (/\b(?:test|it)\s*\(/.test(content) && !/\b(?:assert|expect)\b/.test(content)) {
+        findings.push({
+          severity: 'MEDIUM',
+          file: rel,
+          rule: 'TEST_WITHOUT_ASSERTIONS',
+          detail: 'Test file declares test() blocks without any assert/expect verification.'
+        });
+      }
+    } else {
+      if (/\}\s*catch\s*(?:\(\s*[A-Za-z_$][\w$]*\s*\))?\s*\{\s*\}/.test(content)) {
+        findings.push({
+          severity: 'MEDIUM',
+          file: rel,
+          rule: 'SILENT_EMPTY_CATCH',
+          detail: 'Completely empty catch block swallows runtime errors without comment or recovery.'
+        });
+      }
+    }
+  }
+
+  return {
+    ok: findings.length === 0,
+    scannedFiles: allJsFiles.length,
+    findings
+  };
+}
+
+function cmdSlopScan(args) {
+  const projectDir = path.resolve(args.project || process.cwd());
+  const report = runSlopScan(projectDir);
+  if (!report.ok) {
+    console.error(JSON.stringify(report, null, 2));
+    process.exit(1);
+  }
+  console.log(JSON.stringify(report, null, 2));
+}
+
+function cmdEvolve(args) {
+  const projectDir = path.resolve(args.project || process.cwd());
+  const state = loadState(projectDir);
+  const udir = ultrasdeDir(projectDir);
+
+  const category = String(args.category || '').toUpperCase();
+  if (!VALID_EVOLVE_CATEGORIES.has(category)) {
+    throw new Error(
+      `Invalid --category '${category}'. Valid: ${[...VALID_EVOLVE_CATEGORIES].join(', ')}`
+    );
+  }
+  const summary = String(args.summary || '').trim();
+  if (!summary) throw new Error('Missing --summary "<optimization description>"');
+
+  const falsifier = String(args.falsifier || '').trim();
+  if (falsifier.length < 8) {
+    throw new Error(
+      'Gate blocked (Independent Falsifier Law) -> Every Loop C optimization must include --falsifier "<independent adversarial verification verdict>".'
+    );
+  }
+
+  const before = String(args.before || '').trim();
+  const after = String(args.after || '').trim();
+  if (['PERF_WIN', 'COST_SAVE', 'CI_WIN'].includes(category) && (!before || !after)) {
+    throw new Error(
+      `Gate blocked (Baseline-First Law) -> Category '${category}' requires measured --before and --after data. No data, no guessing!`
+    );
+  }
+
+  const risk = String(args.risk || 'LOW').toUpperCase();
+  const touchesSensitiveDomain =
+    Boolean(args.sensitive) ||
+    risk === 'HIGH' ||
+    /(账单|计费|扣费|鉴权|权限|密码|数据迁移|删除数据|删库|billing|payment|auth|migration|drop\s+table)/i.test(summary);
+
+  if (touchesSensitiveDomain && !args['user-approved']) {
+    throw new Error(
+      'Gate blocked (Sensitive-Domain HITL Lock) -> Optimizations touching billing, auth, schema migration, or data deletion (or HIGH risk) require explicit user confirmation (--user-approved).'
+    );
+  }
+
+  state.evolutionWins = state.evolutionWins || [];
+  const entry = {
+    id: `EV-${String(state.evolutionWins.length + 1).padStart(2, '0')}`,
+    time: nowIso(),
+    category,
+    risk,
+    before: before || 'baseline',
+    after: after || 'verified clean',
+    falsifier,
+    summary
+  };
+  state.evolutionWins.push(entry);
+  saveState(projectDir, state);
+
+  const evoLog = path.join(udir, 'EVOLUTION_LOG.md');
+  if (!fs.existsSync(evoLog)) {
+    fs.writeFileSync(
+      evoLog,
+      `# Loop C Token-Driven Evolution & Anti-Slop Ledger — ${state.projectName}\n\n| Time | Category | Risk | Before -> After | Falsifier Verdict | Summary |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n`,
+      'utf8'
+    );
+  }
+  const row = `| ${entry.time.slice(0, 19)}Z | \`${entry.category}\` | **${entry.risk}** | ${entry.before.replace(/\|/g, '/')} ➔ ${entry.after.replace(/\|/g, '/')} | ${entry.falsifier.replace(/\|/g, '/')} | ${entry.summary.replace(/\|/g, '/')} |\n`;
+  fs.appendFileSync(evoLog, row, 'utf8');
+  renderDashboard(projectDir, state);
+
+  console.log(JSON.stringify({ ok: true, evolutionWin: entry, totalEvolutionWins: state.evolutionWins.length }, null, 2));
 }
 
 function runSecurityScan(projectDir) {
@@ -984,6 +1143,7 @@ function renderHtmlDashboard(projectDir, state, pct, done, total) {
         <div class="dock-btns">
           <button type="button" class="act-btn" data-prompt="我已查看全局看盘与交付界面，当前里程碑整体满意，确认验收通过！请给出下一步上线或运营建议。">✅ 里程碑全局验收通过</button>
           <button type="button" class="act-btn" data-prompt="整体方向没问题，但有一个局部细节我想打回微调一下：">🔍 局部细节打回微调</button>
+          <button type="button" class="act-btn" data-prompt="我今天订阅额度还剩不少，请启动 Loop C 深度体检：先测基线数据，排查清理 AI 垃圾代码与假单测、猎取低风险性能/省钱优化点，并用独立证伪代理核验后给我一份大白话进化账单！">🔥 闲置 Token 深度体检进化</button>
           <button type="button" class="act-btn" data-prompt="请帮我做一次最新竞品与外部情报巡检，看看下一步迭代什么最高效。">📡 触发竞品情报雷达</button>
         </div>
         <div class="prompt-box">
@@ -1074,7 +1234,7 @@ function renderDashboard(projectDir, state) {
 
 - **当前生命周期阶段**: \`${state.phase}\`  |  **流程弹性等级**: \`${state.tier}\`  |  **契约版本**: \`v${state.contractRevision || 0}\`  |  **引擎版本**: \`v${state.version || '1.1.0'}\`
 - **可视化驾驶舱网页**: [\`.ultrasde/dashboard.html\`](./dashboard.html)（浏览器直开查看交互式进度看盘与一键验收生成器）
-- **研发完成度**: **${pct}%** (${done}/${total} 任务已完成，局部返工 ${state.reworkCount || 0} 次，极速微改 ${state.fastTrackEdits || 0} 次)  |  **V2 愿望池储备**: ${state.backlogCount || 0} 项
+- **研发完成度**: **${pct}%** (${done}/${total} 任务已完成，局部返工 ${state.reworkCount || 0} 次，极速微改 ${state.fastTrackEdits || 0} 次，Loop C 进化收益 ${(state.evolutionWins || []).length} 项)  |  **V2 愿望池储备**: ${state.backlogCount || 0} 项
 - **原型前置确认**: ${state.prototypeApproved ? '✅ 已确认' : '⏳ 待确认/按等级豁免'}
 - **最后更新时间**: ${state.updatedAt}
 
@@ -1118,8 +1278,8 @@ function cmdStatus(args) {
   console.log(JSON.stringify({ ok: true, initialized: true, state }, null, 2));
 }
 
-function main() {
-  const args = parseArgs(process.argv.slice(2));
+export function runEngineCli(rawArgv = process.argv.slice(2)) {
+  const args = parseArgs(rawArgv);
   const cmd = args._[0];
   try {
     switch (cmd) {
@@ -1137,6 +1297,10 @@ function main() {
         return cmdRework(args);
       case 'security-scan':
         return cmdSecurityScan(args);
+      case 'slop-scan':
+        return cmdSlopScan(args);
+      case 'evolve':
+        return cmdEvolve(args);
       case 'fast-track':
         return cmdFastTrack(args);
       case 'resume':
@@ -1168,7 +1332,7 @@ function main() {
         return cmdStatus(args);
       default:
         console.error(
-          'Usage: node ultrasde.mjs <init|resume|triage|phase|blast-radius|amend-contract|rework|security-scan|fast-track|task|decision|backlog|dashboard|status> [--project <dir>] ...'
+          'Usage: node ultrasde.mjs <init|resume|triage|phase|blast-radius|amend-contract|rework|security-scan|slop-scan|evolve|fast-track|task|decision|backlog|dashboard|status> [--project <dir>] ...'
         );
         process.exit(1);
     }
@@ -1178,4 +1342,6 @@ function main() {
   }
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  runEngineCli(process.argv.slice(2));
+}

@@ -1,6 +1,6 @@
 # Studio Roles, Artifacts & SDLC Gates
 
-UltraSDE dynamically composes up to **10 specialized roles**. Do not spawn roles unnecessary for the current Complexity Tier (`NANO`, `MINOR`, `STANDARD`, `GREENFIELD`).
+UltraSDE dynamically composes up to **11 specialized roles**. Do not spawn roles unnecessary for the current Complexity Tier (`NANO`, `MINOR`, `STANDARD`, `GREENFIELD`, `EVOLUTION`).
 
 ---
 
@@ -17,6 +17,7 @@ UltraSDE dynamically composes up to **10 specialized roles**. Do not spawn roles
 | `fe-dev` | 前端工程师 | Delivery | Frontend paths (`src/client/`, `public/`, `web/`, etc.) | Implements responsive UI, state, empty/error states, and API integration matching `PROTOTYPE` + `ARCHITECTURE.md`. |
 | `qa-engineer` | 测试与质量工程师 | Delivery | `tests/` + `.ultrasde/reviews/QA_REPORT.md` | Writes & runs automated unit/integration/security tests independently; blocks merge/acceptance until 100% pass. |
 | `devops-release` | 交付与运维管家 | Delivery | `scripts/`, `Dockerfile`, `DEPLOY.md` | Creates one-click local startup, health check, deployment guide, and core funnel analytics hooks. |
+| `falsifier` | 独立证伪审计官 | Evolution (Loop C) | `.ultrasde/reviews/` (Read-only on code) | Adversarially challenges Slop-deletion & 10x-perf proposals by checking entrypoints, configs, dynamic imports, and edge regressions; blocks hallucinated churn. |
 | `pmo` | 项目管理官 | Cross-Cutting | `.ultrasde/DASHBOARD.md`, `.ultrasde/state.json` | Tracks WBS DAG, enforces path locks & DoR/DoD gates, maintains dashboard and backlog hygiene. |
 
 ---
@@ -50,7 +51,7 @@ Enforced mechanically via `node <SKILL_DIR>/scripts/ultrasde.mjs phase --set <PH
    - *DoD*: All coding tasks (`be-dev`, `fe-dev`, `architect-security`) marked `done`; server/app boots cleanly (`devops-release` may complete concurrently during `QA`).
 5. **`QA`**
    - *DoR*: All coding delivery tasks complete.
-   - *DoD*: Automated test suite passes (`0` failures), including mutation idempotency & security checks, and `.ultrasde/reviews/QA_REPORT.md` records PASS.
+   - *DoD*: Automated test suite passes (`0` failures), `ultrasde.mjs security-scan` and `ultrasde.mjs slop-scan` pass (`0` tautological fake assertions, leftover `.only`/`.skip`, or empty swallowed `catch` blocks), key suites pass multi-run anti-flaky verification, real bug/rework regressions are tagged `[GOOD-TEST]`, and `.ultrasde/reviews/QA_REPORT.md` records PASS.
 6. **`ACCEPTANCE`**
    - *DoR*: `QA` passed; `DASHBOARD.md` refreshed.
    - *Supports Dual-Granularity HITL*:
